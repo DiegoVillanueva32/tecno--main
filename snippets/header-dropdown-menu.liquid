@@ -5,8 +5,18 @@
 <nav class="header__inline-menu">
   <ul class="list-menu list-menu--inline" role="list">
     <li>
+      <a href="{{ routes.root_url }}#inicio" class="header__menu-item list-menu__item link link--text focus-inset">
+        <span>Inicio</span>
+      </a>
+    </li>
+    <li>
       <a href="{{ routes.root_url }}#celulares" class="header__menu-item list-menu__item link link--text focus-inset">
         <span>Celulares</span>
+      </a>
+    </li>
+    <li>
+      <a href="{{ routes.root_url }}#gaming" class="header__menu-item list-menu__item link link--text focus-inset">
+        <span>Gaming</span>
       </a>
     </li>
     <li>
@@ -26,16 +36,6 @@
     <li>
       <a href="{{ routes.root_url }}#opiniones" class="header__menu-item list-menu__item link link--text focus-inset">
         <span>Opiniones</span>
-      </a>
-    </li>
-    <li>
-      <a href="{{ routes.root_url }}#gaming" class="header__menu-item list-menu__item link link--text focus-inset">
-        <span>Gaming</span>
-      </a>
-    </li>
-    <li>
-      <a href="{{ routes.root_url }}#beneficios" class="header__menu-item list-menu__item link link--text focus-inset">
-        <span>Beneficios</span>
       </a>
     </li>
     <li>
@@ -98,10 +98,10 @@
     background: #fff5f5;
   }
 
-  #beneficios,
+  #inicio,
   #celulares,
-  #gadgets,
   #gaming,
+  #gadgets,
   #combos,
   #opiniones {
     scroll-margin-top: 100px;
@@ -134,7 +134,7 @@
 
       if (!sections.length) return;
 
-      const defaultSection = sections.find((section) => section.id === 'celulares') || sections[0];
+      const defaultSection = sections.find((section) => section.id === 'inicio') || sections[0];
       const header = document.querySelector('.section-header');
       let updateScheduled = false;
 
