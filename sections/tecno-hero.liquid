@@ -296,27 +296,81 @@
               </div>
             </article>
 
-            {%- comment -%} 4. iPhone 17 Pro Max {%- endcomment -%}
-            <article class="tp-hero-slide" data-tp-hero-slide aria-hidden="true">
-              <a class="tp-hero-product-image" href="/collections/all" tabindex="-1">
-                <img
-                  src="https://cdn.shopify.com/s/files/1/0667/5903/2972/files/iphone17promax.webp?v=1791928268"
-                  alt="iPhone 17 Pro Max"
-                  loading="lazy"
-                  width="900"
-                  height="900"
-                >
-              </a>
+            {%- comment -%} 4. iPhone 17 Pro Max con Carrusel de Colores {%- endcomment -%}
+            <article class="tp-hero-slide" data-tp-hero-slide aria-hidden="true" id="hero-slide-phone17">
+              <div class="tp-hero-product-image tp-phone18-carousel-wrap">
+                <div class="tp-phone18-carousel" id="tp-phone17-carousel">
+                  <div class="tp-phone17-item is-active" data-color-name="Naranja Cósmico" data-color-id="naranja">
+                    <img
+                      src="https://cdn.shopify.com/s/files/1/0667/5903/2972/files/iphone17promax.webp?v=1791928268"
+                      alt="iPhone 17 Pro Max Naranja Cósmico"
+                      loading="lazy"
+                      width="900"
+                      height="900"
+                    >
+                  </div>
+                  <div class="tp-phone17-item" data-color-name="Azul Titanio" data-color-id="azul">
+                    <img
+                      src="{{ 'phone17-azul.png' | asset_url }}"
+                      alt="iPhone 17 Pro Max Azul Titanio"
+                      loading="lazy"
+                      width="900"
+                      height="900"
+                    >
+                  </div>
+                  <div class="tp-phone17-item" data-color-name="Silver (Plata)" data-color-id="silver">
+                    <img
+                      src="{{ 'phone17-silver.png' | asset_url }}"
+                      alt="iPhone 17 Pro Max Silver Plata"
+                      loading="lazy"
+                      width="900"
+                      height="900"
+                    >
+                  </div>
+                </div>
+
+                <button type="button" class="tp-phone18-arrow prev" onclick="tpPhone17Prev(event)" aria-label="Color anterior">
+                  ‹
+                </button>
+                <button type="button" class="tp-phone18-arrow next" onclick="tpPhone17Next(event)" aria-label="Color siguiente">
+                  ›
+                </button>
+
+                <div class="tp-phone18-color-badge" id="tp-phone17-color-badge">
+                  <span class="tp-phone18-color-dot" id="tp-phone17-color-dot" style="background: #ea580c; box-shadow: 0 0 8px rgba(234, 88, 12, 0.8);"></span>
+                  <span id="tp-phone17-badge-text">Naranja Cósmico</span>
+                </div>
+              </div>
+
               <div class="tp-hero-product-info">
                 <div class="tp-hero-product-copy">
-                  <span class="tp-hero-product-label">TECNO+ · TOP VENTAS</span>
+                  <span class="tp-hero-product-label">TECNO+ · DISPONIBLE EN 3 COLORES</span>
                   <a class="tp-hero-product-title" href="/collections/all" tabindex="-1">iPhone 17 Pro Max</a>
+                  
+                  <div class="tp-hero-color-picker">
+                    <span class="tp-hero-color-label">Elige tu color:</span>
+                    <div class="tp-hero-color-btns">
+                      <button type="button" class="tp-swatch-btn-17 is-active" data-index="0" onclick="tpSelectPhone17Color(0, event)" title="Naranja" aria-label="Naranja">
+                        <span class="tp-swatch-circle" style="background: radial-gradient(circle at 35% 35%, #fb923c, #c2410c);"></span>
+                        <span class="tp-swatch-text">Naranja</span>
+                      </button>
+                      <button type="button" class="tp-swatch-btn-17" data-index="1" onclick="tpSelectPhone17Color(1, event)" title="Azul" aria-label="Azul">
+                        <span class="tp-swatch-circle" style="background: radial-gradient(circle at 35% 35%, #60a5fa, #1d4ed8);"></span>
+                        <span class="tp-swatch-text">Azul</span>
+                      </button>
+                      <button type="button" class="tp-swatch-btn-17" data-index="2" onclick="tpSelectPhone17Color(2, event)" title="Silver" aria-label="Silver">
+                        <span class="tp-swatch-circle" style="background: radial-gradient(circle at 35% 35%, #ffffff, #94a3b8);"></span>
+                        <span class="tp-swatch-text">Silver</span>
+                      </button>
+                    </div>
+                  </div>
+
                   <div class="tp-hero-product-price">
                     <strong>$ 4.500.000</strong>
                   </div>
                 </div>
-                <a class="tp-hero-add-button" href="/collections/all" tabindex="-1">
-                  <span>Ver producto</span>
+                <a class="tp-hero-add-button" id="tp-hero-phone17-cta" href="https://wa.me/573043547935?text=Hola%20Tecno%2B%2C%20quiero%20el%20iPhone%2017%20Pro%20Max%20en%20color%20Naranja" target="_blank" rel="noopener noreferrer" tabindex="-1">
+                  <span>Pedir en este color</span>
                   <span aria-hidden="true">→</span>
                 </a>
               </div>
@@ -922,7 +976,8 @@
     overflow: hidden;
   }
 
-  .tp-phone18-item {
+  .tp-phone18-item,
+  .tp-phone17-item {
     position: absolute;
     top: 0;
     left: 0;
@@ -938,14 +993,16 @@
     pointer-events: none;
   }
 
-  .tp-phone18-item.is-active {
+  .tp-phone18-item.is-active,
+  .tp-phone17-item.is-active {
     opacity: 1;
     visibility: visible;
     transform: scale(1);
     pointer-events: auto;
   }
 
-  .tp-phone18-item img {
+  .tp-phone18-item img,
+  .tp-phone17-item img {
     width: 100%;
     height: 100%;
     min-height: 300px;
@@ -1050,7 +1107,8 @@
     flex-wrap: wrap;
   }
 
-  .tp-swatch-btn {
+  .tp-swatch-btn,
+  .tp-swatch-btn-17 {
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -1066,13 +1124,15 @@
     user-select: none;
   }
 
-  .tp-swatch-btn:hover {
+  .tp-swatch-btn:hover,
+  .tp-swatch-btn-17:hover {
     border-color: #d1d5db;
     background: #ffffff;
     transform: translateY(-1px);
   }
 
-  .tp-swatch-btn.is-active {
+  .tp-swatch-btn.is-active,
+  .tp-swatch-btn-17.is-active {
     border-color: #e02424;
     background: #111827;
     color: #ffffff;
@@ -1254,6 +1314,88 @@
       document.addEventListener('DOMContentLoaded', initSwipe);
     } else {
       initSwipe();
+    }
+  })();
+
+  // Phone 17 Pro Max Color Carousel Controller
+  (function() {
+    const phone17Colors = [
+      { name: 'Naranja Cósmico', hex: '#ea580c', glow: 'rgba(234, 88, 12, 0.8)' },
+      { name: 'Azul Titanio', hex: '#2563eb', glow: 'rgba(37, 99, 235, 0.8)' },
+      { name: 'Silver (Plata)', hex: '#e2e8f0', glow: 'rgba(226, 232, 240, 0.8)' }
+    ];
+    let phone17CurrentIdx = 0;
+
+    window.tpSelectPhone17Color = function(idx, e) {
+      if (e) {
+        if (e.preventDefault) e.preventDefault();
+        if (e.stopPropagation) e.stopPropagation();
+      }
+      phone17CurrentIdx = (idx + phone17Colors.length) % phone17Colors.length;
+      updatePhone17UI();
+    };
+
+    window.tpPhone17Next = function(e) {
+      if (e) {
+        if (e.preventDefault) e.preventDefault();
+        if (e.stopPropagation) e.stopPropagation();
+      }
+      window.tpSelectPhone17Color(phone17CurrentIdx + 1, e);
+    };
+
+    window.tpPhone17Prev = function(e) {
+      if (e) {
+        if (e.preventDefault) e.preventDefault();
+        if (e.stopPropagation) e.stopPropagation();
+      }
+      window.tpSelectPhone17Color(phone17CurrentIdx - 1, e);
+    };
+
+    function updatePhone17UI() {
+      const items = document.querySelectorAll('#tp-phone17-carousel .tp-phone17-item');
+      items.forEach((it, i) => {
+        it.classList.toggle('is-active', i === phone17CurrentIdx);
+      });
+
+      const btns = document.querySelectorAll('.tp-swatch-btn-17');
+      btns.forEach((b, i) => {
+        b.classList.toggle('is-active', i === phone17CurrentIdx);
+      });
+
+      const c = phone17Colors[phone17CurrentIdx];
+      const badgeText = document.getElementById('tp-phone17-badge-text');
+      const badgeDot = document.getElementById('tp-phone17-color-dot');
+      if (badgeText) badgeText.textContent = c.name;
+      if (badgeDot) {
+        badgeDot.style.background = c.hex;
+        badgeDot.style.boxShadow = '0 0 8px ' + c.glow;
+      }
+
+      const cta = document.getElementById('tp-hero-phone17-cta');
+      if (cta) {
+        const msg = encodeURIComponent('Hola Tecno+, quiero el iPhone 17 Pro Max en color ' + c.name);
+        cta.href = 'https://wa.me/573043547935?text=' + msg;
+      }
+    }
+
+    function initSwipe17() {
+      const p17Wrap = document.getElementById('tp-phone17-carousel');
+      if (!p17Wrap) return;
+      let startX = 0;
+      p17Wrap.addEventListener('touchstart', function(e) {
+        startX = e.changedTouches[0].clientX;
+      }, { passive: true });
+      p17Wrap.addEventListener('touchend', function(e) {
+        let diff = e.changedTouches[0].clientX - startX;
+        if (diff > 35) window.tpPhone17Prev(e);
+        else if (diff < -35) window.tpPhone17Next(e);
+      }, { passive: true });
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initSwipe17);
+    } else {
+      initSwipe17();
     }
   })();
 </script>

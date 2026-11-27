@@ -114,6 +114,23 @@
       <button type="button" class="tp-card-color-dot" onclick="window.tpCardSetColor(this, '{{ 'phone18-negro.png' | asset_url }}', 'Negro Espacial', event)" style="width: 15px; height: 15px; border-radius: 50%; background: #18181b; border: 2px solid #ccc; cursor: pointer; padding: 0;" title="Negro Espacial" aria-label="Negro Espacial"></button>
       <button type="button" class="tp-card-color-dot" onclick="window.tpCardSetColor(this, 'https://cdn.shopify.com/s/files/1/0667/5903/2972/files/phone18proax.webp?v=1791928266', 'Borgoña', event)" style="width: 15px; height: 15px; border-radius: 50%; background: #6b1d2f; border: 2px solid #ccc; cursor: pointer; padding: 0;" title="Borgoña" aria-label="Borgoña"></button>
     </div>
+  {%- endif -%}
+
+  {%- assign is_p17 = false -%}
+  {%- if lower_title contains '17 pro max' or lower_title contains 'phone 17' -%}
+    {%- assign is_p17 = true -%}
+  {%- endif -%}
+
+  {%- if is_p17 -%}
+    <div class="tp-card-colors" style="display: flex; gap: 7px; align-items: center; margin: 4px 0 6px;">
+      <span style="font-size: 11px; font-weight: 700; color: #6b7280;">Color:</span>
+      <button type="button" class="tp-card-color-dot is-active" onclick="window.tpCardSetColor(this, 'https://cdn.shopify.com/s/files/1/0667/5903/2972/files/iphone17promax.webp?v=1791928268', 'Naranja', event)" style="width: 15px; height: 15px; border-radius: 50%; background: #ea580c; border: 2px solid #111; cursor: pointer; padding: 0;" title="Naranja" aria-label="Naranja"></button>
+      <button type="button" class="tp-card-color-dot" onclick="window.tpCardSetColor(this, '{{ 'phone17-azul.png' | asset_url }}', 'Azul Titanio', event)" style="width: 15px; height: 15px; border-radius: 50%; background: #2563eb; border: 2px solid #ccc; cursor: pointer; padding: 0;" title="Azul Titanio" aria-label="Azul Titanio"></button>
+      <button type="button" class="tp-card-color-dot" onclick="window.tpCardSetColor(this, '{{ 'phone17-silver.png' | asset_url }}', 'Silver Plata', event)" style="width: 15px; height: 15px; border-radius: 50%; background: #e2e8f0; border: 2px solid #ccc; cursor: pointer; padding: 0;" title="Silver Plata" aria-label="Silver Plata"></button>
+    </div>
+  {%- endif -%}
+
+  {%- if is_p18 or is_p17 -%}
     <script>
       if (!window.tpCardSetColor) {
         window.tpCardSetColor = function(btn, imgUrl, colorName, e) {
