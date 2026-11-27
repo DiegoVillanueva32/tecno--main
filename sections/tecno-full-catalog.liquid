@@ -957,7 +957,7 @@
 
       // 7. CELULARES
       if (c.indexOf("celular") !== -1 || n.indexOf("celular") !== -1 || n.indexOf("smartphone") !== -1 || n.indexOf("iphone") !== -1 || n.indexOf("samsung") !== -1 || n.indexOf("redmi") !== -1) {
-        if (n.indexOf("18 pro max") !== -1 || n.indexOf("18") !== -1) return "https://cdn.shopify.com/s/files/1/0667/5903/2972/files/phone18proax_nobg.png?v=1791928270";
+        if (n.indexOf("18 pro max") !== -1 || n.indexOf("18") !== -1) return "{{ 'phone18-azul.png' | asset_url }}";
         if (n.indexOf("17 pro max") !== -1 || n.indexOf("17") !== -1) return "https://cdn.shopify.com/s/files/1/0667/5903/2972/files/iphone17promax.webp?v=1791928268";
         if (n.indexOf("16 pro max") !== -1 || n.indexOf("16") !== -1) return "https://cdn.shopify.com/s/files/1/0667/5903/2972/files/phone16promax.webp?v=1791928266";
         if (n.indexOf("redmi") !== -1 || n.indexOf("note 15") !== -1 || n.indexOf("note 13") !== -1 || n.indexOf("xiaomi") !== -1) return "https://cdn.shopify.com/s/files/1/0667/5903/2972/files/redmi_note13_pro.png?v=1791928270";
@@ -1281,6 +1281,38 @@
       currentModalGlassModel = val;
     };
 
+    window.setModalPhone18Color = function(idx) {
+      var colors = [
+        { name: "Azul Titanio", url: "{{ 'phone18-azul.png' | asset_url }}" },
+        { name: "Silver (Plata)", url: "{{ 'phone18-silver.webp' | asset_url }}" },
+        { name: "Negro Espacial", url: "{{ 'phone18-negro.png' | asset_url }}" },
+        { name: "Titanio Natural", url: "https://cdn.shopify.com/s/files/1/0667/5903/2972/files/phone18proax.webp?v=1791928266" }
+      ];
+      var chosen = colors[idx] || colors[0];
+      window.currentPhone18SelectedColor = chosen.name;
+      currentModalImg = chosen.url;
+      var mainImg = document.getElementById("tp-modal-main-img");
+      if (mainImg) mainImg.src = chosen.url;
+      var label = document.getElementById("tp-modal-color-name");
+      if (label) label.textContent = chosen.name;
+      var btns = document.querySelectorAll(".tp-modal-cbtn");
+      btns.forEach(function(b, i) {
+        if (i === idx) {
+          b.style.borderColor = "#0284c7";
+          b.style.background = "#0284c7";
+          b.style.color = "#fff";
+        } else {
+          b.style.borderColor = "#cbd5e1";
+          b.style.background = "#fff";
+          b.style.color = "#334155";
+        }
+      });
+      var thumbs = document.querySelectorAll(".tp-modal-thumbs img");
+      thumbs.forEach(function(t, i) {
+        t.style.borderColor = (i === idx) ? "#e02424" : "#e5e7eb";
+      });
+    };
+
     // Añadir producto(s) desde el modal al carrito sin borrar los anteriores
     window.proceedModalAddToCart = function(openDrawer) {
       if (!currentModalItem) return;
@@ -1298,9 +1330,13 @@
           quantity: qty
         });
       } else {
+        var itemTitle = currentModalItem.name;
+        if (isCurrentPhone18 && window.currentPhone18SelectedColor) {
+          itemTitle += " (" + window.currentPhone18SelectedColor + ")";
+        }
         itemsToBuy.push({
-          id: currentModalItem.id || currentModalItem.code,
-          title: currentModalItem.name,
+          id: (currentModalItem.id || currentModalItem.code) + (isCurrentPhone18 ? "-" + (window.currentPhone18SelectedColor || "azul").toLowerCase().replace(/[^a-z0-9]/g, "-") : ""),
+          title: itemTitle,
           price: currentModalItem.price,
           image: currentModalImg,
           quantity: qty
@@ -1387,10 +1423,24 @@
       var nameNorm = (item.name || "").toUpperCase();
       isCurrentPhone = (item.category === "Celulares") || (nameNorm.indexOf("IPHONE") !== -1 || nameNorm.indexOf("SAMSUNG GALAXY S") !== -1 || nameNorm.indexOf("REDMI") !== -1) && nameNorm.indexOf("COMBO") === -1 && nameNorm.indexOf("CARGADOR") === -1 && nameNorm.indexOf("VIDRIO") === -1 && nameNorm.indexOf("FORRO") === -1 && nameNorm.indexOf("CABLE") === -1;
       isCurrentVidrio = (item.code === "9126" || item.code === "9139" || nameNorm.indexOf("VIDRIOS TEMPLADOS") !== -1 || nameNorm.indexOf("VIDRIOS ANTIESPIA") !== -1 || nameNorm.indexOf("VIDRIOS ANTIESPÍA") !== -1);
+      isCurrentPhone18 = nameNorm.indexOf("18 PRO MAX") !== -1 || (nameNorm.indexOf("18") !== -1 && isCurrentPhone);
+      window.currentPhone18SelectedColor = "Azul Titanio";
+
+      var phone18Colors = [
+        { name: "Azul Titanio", url: "{{ 'phone18-azul.png' | asset_url }}", hex: "#2563eb" },
+        { name: "Silver (Plata)", url: "{{ 'phone18-silver.webp' | asset_url }}", hex: "#e2e8f0" },
+        { name: "Negro Espacial", url: "{{ 'phone18-negro.png' | asset_url }}", hex: "#18181b" },
+        { name: "Titanio Natural", url: "https://cdn.shopify.com/s/files/1/0667/5903/2972/files/phone18proax.webp?v=1791928266", hex: "#d4af37" }
+      ];
+
+      if (isCurrentPhone18) {
+        imgUrl = phone18Colors[0].url;
+        currentModalImg = imgUrl;
+      }
 
       var badgeHtml = item.badge ? '<span class="tp-card-badge" style="position: static; margin-left: 6px;">' + item.badge + '</span>' : '';
 
-      var rawPhotos = (item.images && item.images.length > 0) ? item.images : [imgUrl];
+      var rawPhotos = isCurrentPhone18 ? phone18Colors.map(function(c) { return c.url; }) : ((item.images && item.images.length > 0) ? item.images : [imgUrl]);
       var photosList = rawPhotos.map(function(p) {
         return resolveSingleUrl(p) || p;
       }).filter(function(u) {
@@ -1410,6 +1460,26 @@
       var formattedDesc = (item.description || 'Producto 100% original con garantía oficial de Tecno+ y despacho rápido de 24 a 48 horas a toda Colombia.')
         .replace(/\n\n/g, '<br><br>')
         .replace(/\n/g, '<br>');
+
+      // Selector de color para Phone 18 Pro Max
+      var phone18ColorHtml = '';
+      if (isCurrentPhone18) {
+        phone18ColorHtml =
+          '<div style="margin-bottom: 16px; background: #f0f9ff; border: 1.5px solid #bae6fd; border-radius: 16px; padding: 14px;">' +
+            '<div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">' +
+              '<span style="font-size: 12px; font-weight: 800; color: #0369a1; text-transform: uppercase;">🎨 Elige tu color favorito:</span>' +
+              '<span id="tp-modal-color-name" style="font-size: 13px; font-weight: 800; color: #0f172a;">Azul Titanio</span>' +
+            '</div>' +
+            '<div style="display: flex; gap: 8px; flex-wrap: wrap;">' +
+              phone18Colors.map(function(c, i) {
+                return '<button type="button" class="tp-modal-cbtn" onclick="window.setModalPhone18Color(' + i + ')" style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; border: 1.5px solid ' + (i === 0 ? '#0284c7' : '#cbd5e1') + '; background: ' + (i === 0 ? '#0284c7' : '#fff') + '; color: ' + (i === 0 ? '#fff' : '#334155') + '; font-size: 12px; font-weight: 700; cursor: pointer;">' +
+                  '<span style="width: 12px; height: 12px; border-radius: 50%; background: ' + c.hex + '; border: 1px solid rgba(0,0,0,0.15);"></span>' +
+                  '<span>' + c.name + '</span>' +
+                '</button>';
+              }).join('') +
+            '</div>' +
+          '</div>';
+      }
 
       // Selector de vidrio para celulares
       var glassSelectionHtml = '';
@@ -1520,6 +1590,7 @@
           '</div>' +
         '</div>' +
 
+        phone18ColorHtml +
         glassSelectionHtml +
         glassModelHtml +
 

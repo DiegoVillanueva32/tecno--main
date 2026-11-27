@@ -100,6 +100,45 @@
     <h3 title="{{ card_title }}">{{ card_title }}</h3>
   </a>
 
+  {%- assign is_p18 = false -%}
+  {%- assign lower_title = card_title | downcase -%}
+  {%- if lower_title contains '18 pro max' or lower_title contains 'phone 18' -%}
+    {%- assign is_p18 = true -%}
+  {%- endif -%}
+
+  {%- if is_p18 -%}
+    <div class="tp-card-colors" style="display: flex; gap: 7px; align-items: center; margin: 4px 0 6px;">
+      <span style="font-size: 11px; font-weight: 700; color: #6b7280;">Color:</span>
+      <button type="button" class="tp-card-color-dot is-active" onclick="window.tpCardSetColor(this, '{{ 'phone18-azul.png' | asset_url }}', 'Azul Titanio', event)" style="width: 15px; height: 15px; border-radius: 50%; background: #2563eb; border: 2px solid #111; cursor: pointer; padding: 0;" title="Azul Titanio" aria-label="Azul Titanio"></button>
+      <button type="button" class="tp-card-color-dot" onclick="window.tpCardSetColor(this, '{{ 'phone18-silver.webp' | asset_url }}', 'Silver Plata', event)" style="width: 15px; height: 15px; border-radius: 50%; background: #e2e8f0; border: 2px solid #ccc; cursor: pointer; padding: 0;" title="Silver Plata" aria-label="Silver Plata"></button>
+      <button type="button" class="tp-card-color-dot" onclick="window.tpCardSetColor(this, '{{ 'phone18-negro.png' | asset_url }}', 'Negro Espacial', event)" style="width: 15px; height: 15px; border-radius: 50%; background: #18181b; border: 2px solid #ccc; cursor: pointer; padding: 0;" title="Negro Espacial" aria-label="Negro Espacial"></button>
+      <button type="button" class="tp-card-color-dot" onclick="window.tpCardSetColor(this, 'https://cdn.shopify.com/s/files/1/0667/5903/2972/files/phone18proax.webp?v=1791928266', 'Titanio Natural', event)" style="width: 15px; height: 15px; border-radius: 50%; background: #d4af37; border: 2px solid #ccc; cursor: pointer; padding: 0;" title="Titanio Natural" aria-label="Titanio Natural"></button>
+    </div>
+    <script>
+      if (!window.tpCardSetColor) {
+        window.tpCardSetColor = function(btn, imgUrl, colorName, e) {
+          if (e) {
+            if (e.preventDefault) e.preventDefault();
+            if (e.stopPropagation) e.stopPropagation();
+          }
+          var card = btn.closest('.tp-card');
+          if (!card) return;
+          var img = card.querySelector('.tp-pic img');
+          if (img) img.src = imgUrl;
+          var dots = card.querySelectorAll('.tp-card-color-dot');
+          dots.forEach(function(d) {
+            d.style.borderColor = '#ccc';
+            d.classList.remove('is-active');
+          });
+          btn.style.borderColor = '#111';
+          btn.classList.add('is-active');
+          var p = card.querySelector('p');
+          if (p) p.textContent = '256GB · ' + colorName;
+        };
+      }
+    </script>
+  {%- endif -%}
+
   {%- comment -%} Short Specs / Description {%- endcomment -%}
   <p>{{ card_specs }}</p>
 
