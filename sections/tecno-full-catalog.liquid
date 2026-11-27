@@ -1155,23 +1155,44 @@
         var card = document.createElement("div");
         card.className = "tp-cat-card";
 
-        var imgUrl = resolveItemImage(item);
+        var isP18Card = (item.name || "").toUpperCase().indexOf("18 PRO MAX") !== -1 || (item.code || "").toUpperCase().indexOf("IP18PM") !== -1;
+        var displayName = isP18Card ? (item.name || "").replace(/PREVENTA\s*2026/gi, "").replace(/PREVENTA/gi, "").trim() : item.name;
+        var displayCode = isP18Card ? (item.code || item.id || "").replace(/-PREVENTA/gi, "").trim() : (item.code || item.id);
+        var displayBadge = (isP18Card && (item.badge === "Preventa" || item.badge === "PREVENTA")) ? "DISPONIBLE" : item.badge;
 
-        var badgeHtml = item.badge ? '<span class="tp-card-badge">' + item.badge + '</span>' : '';
+        var imgUrl = resolveItemImage(item);
+        if (isP18Card) {
+          imgUrl = "{{ 'phone18-azul.png' | asset_url }}";
+        }
+
+        var badgeHtml = displayBadge ? '<span class="tp-card-badge">' + displayBadge + '</span>' : '';
         var stockHtml = item.stock > 0 ? '<span class="tp-stock-tag"><span class="tp-stock-dot"></span>' + item.stock + ' disponibles</span>' : '';
-        var btnText = item.badge === "Preventa" ? "Apartar Preventa" : "Añadir al carrito";
+        var btnText = (displayBadge === "Preventa" || displayBadge === "PREVENTA") ? "Apartar Preventa" : "Añadir al carrito";
+
+        var colorSwatchesHtml = '';
+        if (isP18Card) {
+          colorSwatchesHtml =
+            '<div class="tp-cat-color-picker" style="display: flex; align-items: center; gap: 7px; margin: 6px 0 8px;" onclick="event.stopPropagation()">' +
+              '<span style="font-size: 11px; font-weight: 700; color: #6b7280;">Color:</span>' +
+              '<button type="button" class="tp-cat-swatch is-active" onclick="window.tpSetCardColor(this, \'{{ "phone18-azul.png" | asset_url }}\', \'Azul Titanio\', event)" style="width: 16px; height: 16px; border-radius: 50%; background: #2563eb; border: 2px solid #111; cursor: pointer; padding: 0;" title="Azul Titanio" aria-label="Azul Titanio"></button>' +
+              '<button type="button" class="tp-cat-swatch" onclick="window.tpSetCardColor(this, \'{{ "phone18-silver.webp" | asset_url }}\', \'Silver Plata\', event)" style="width: 16px; height: 16px; border-radius: 50%; background: #e2e8f0; border: 2px solid #cbd5e1; cursor: pointer; padding: 0;" title="Silver Plata" aria-label="Silver Plata"></button>' +
+              '<button type="button" class="tp-cat-swatch" onclick="window.tpSetCardColor(this, \'{{ "phone18-negro.png" | asset_url }}\', \'Negro Espacial\', event)" style="width: 16px; height: 16px; border-radius: 50%; background: #18181b; border: 2px solid #cbd5e1; cursor: pointer; padding: 0;" title="Negro Espacial" aria-label="Negro Espacial"></button>' +
+              '<button type="button" class="tp-cat-swatch" onclick="window.tpSetCardColor(this, \'https://cdn.shopify.com/s/files/1/0667/5903/2972/files/phone18proax.webp?v=1791928266\', \'Borgoña\', event)" style="width: 16px; height: 16px; border-radius: 50%; background: #6b1d2f; border: 2px solid #cbd5e1; cursor: pointer; padding: 0;" title="Borgoña" aria-label="Borgoña"></button>' +
+            '</div>';
+        }
 
         card.innerHTML =
           '<div>' +
             '<div class="tp-cat-card-top">' +
               '<span class="tp-cat-card-category">' + (item.category || "General") + '</span>' +
-              '<span class="tp-cat-card-code">Cód: ' + (item.code || item.id) + '</span>' +
+              '<span class="tp-cat-card-code">Cód: ' + displayCode + '</span>' +
             '</div>' +
             '<div class="tp-cat-card-img-wrap">' +
               badgeHtml +
-              '<img src="' + imgUrl + '" alt="' + item.name + '" loading="lazy" onerror="this.src=\'' + defaultFallbackImg + '\'">' +
+              '<img src="' + imgUrl + '" alt="' + displayName + '" loading="lazy" onerror="this.src=\'' + defaultFallbackImg + '\'">' +
             '</div>' +
-            '<h3>' + item.name + '</h3>' +
+            '<h3>' + displayName + '</h3>' +
+            colorSwatchesHtml +
             '<div class="tp-cat-card-hint"><span>👁️</span><span>Toca para ver descripción completa</span></div>' +
           '</div>' +
           '<div class="tp-cat-card-bottom">' +
@@ -1189,7 +1210,11 @@
           '</div>';
 
         card.onclick = function() {
-          openModal(item, imgUrl);
+          var targetImg = card.dataset.selectedImg || imgUrl;
+          openModal(item, targetImg);
+          if (card.dataset.selectedColor && window.setModalPhone18ColorByName) {
+            window.setModalPhone18ColorByName(card.dataset.selectedColor);
+          }
         };
 
         grid.appendChild(card);
@@ -1286,7 +1311,7 @@
         { name: "Azul Titanio", url: "{{ 'phone18-azul.png' | asset_url }}" },
         { name: "Silver (Plata)", url: "{{ 'phone18-silver.webp' | asset_url }}" },
         { name: "Negro Espacial", url: "{{ 'phone18-negro.png' | asset_url }}" },
-        { name: "Titanio Natural", url: "https://cdn.shopify.com/s/files/1/0667/5903/2972/files/phone18proax.webp?v=1791928266" }
+        { name: "Borgoña", url: "https://cdn.shopify.com/s/files/1/0667/5903/2972/files/phone18proax.webp?v=1791928266" }
       ];
       var chosen = colors[idx] || colors[0];
       window.currentPhone18SelectedColor = chosen.name;
@@ -1311,6 +1336,34 @@
       thumbs.forEach(function(t, i) {
         t.style.borderColor = (i === idx) ? "#e02424" : "#e5e7eb";
       });
+    };
+
+    window.setModalPhone18ColorByName = function(name) {
+      var colors = ["Azul Titanio", "Silver (Plata)", "Negro Espacial", "Borgoña"];
+      var idx = colors.indexOf(name);
+      if (idx !== -1) {
+        window.setModalPhone18Color(idx);
+      }
+    };
+
+    window.tpSetCardColor = function(btn, imgUrl, colorName, e) {
+      if (e) {
+        if (e.preventDefault) e.preventDefault();
+        if (e.stopPropagation) e.stopPropagation();
+      }
+      var card = btn.closest(".tp-cat-card");
+      if (!card) return;
+      var img = card.querySelector(".tp-cat-card-img-wrap img");
+      if (img) img.src = imgUrl;
+      var swatches = card.querySelectorAll(".tp-cat-swatch");
+      swatches.forEach(function(s) {
+        s.style.borderColor = "#cbd5e1";
+        s.classList.remove("is-active");
+      });
+      btn.style.borderColor = "#111";
+      btn.classList.add("is-active");
+      card.dataset.selectedColor = colorName;
+      card.dataset.selectedImg = imgUrl;
     };
 
     // Añadir producto(s) desde el modal al carrito sin borrar los anteriores
@@ -1430,7 +1483,7 @@
         { name: "Azul Titanio", url: "{{ 'phone18-azul.png' | asset_url }}", hex: "#2563eb" },
         { name: "Silver (Plata)", url: "{{ 'phone18-silver.webp' | asset_url }}", hex: "#e2e8f0" },
         { name: "Negro Espacial", url: "{{ 'phone18-negro.png' | asset_url }}", hex: "#18181b" },
-        { name: "Titanio Natural", url: "https://cdn.shopify.com/s/files/1/0667/5903/2972/files/phone18proax.webp?v=1791928266", hex: "#d4af37" }
+        { name: "Borgoña", url: "https://cdn.shopify.com/s/files/1/0667/5903/2972/files/phone18proax.webp?v=1791928266", hex: "#6b1d2f" }
       ];
 
       if (isCurrentPhone18) {

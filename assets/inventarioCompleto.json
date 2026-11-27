@@ -1,16 +1,15 @@
 [
   {
     "id": "iphone-18-pro-max-next-gen",
-    "name": "IPHONE 18 PRO MAX 256GB PREVENTA 2026",
-    "code": "IP18PM-PREVENTA",
+    "name": "IPHONE 18 PRO MAX 256GB",
+    "code": "IP18PM",
     "price": 6400000,
     "stock": 5,
     "category": "Celulares",
     "image": "https://cdn.shopify.com/s/files/1/0667/5903/2972/files/phone18proax.webp?v=1791928266",
-    "badge": "Preventa",
+    "badge": "DISPONIBLE",
     "images": [
-      "https://cdn.shopify.com/s/files/1/0667/5903/2972/files/phone18proax.webp?v=1791928266",
-      "https://cdn.shopify.com/s/files/1/0667/5903/2972/files/iphone17promax.webp?v=1791928268"
+      "https://cdn.shopify.com/s/files/1/0667/5903/2972/files/phone18proax.webp?v=1791928266"
     ]
   },
   {
