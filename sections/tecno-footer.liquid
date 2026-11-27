@@ -5,7 +5,7 @@
 <footer class="tp-footer-section">
   {%- comment -%} Watermark typography background {%- endcomment -%}
   <div class="tp-footer-watermark" aria-hidden="true">
-    0+ · TECNOMASCOLOMBIA
+    TECNOMASCOLOMBIA
   </div>
 
   <div class="tp-container tp-footer-container">
@@ -183,13 +183,29 @@
 
   .tp-footer-watermark {
     position: absolute;
-    top: 10px;
+    top: 15px;
     left: 50%;
-    transform: translateX(-50%);
-    font-size: clamp(60px, 11vw, 150px);
-    font-weight: 900;
-    letter-spacing: 0.08em;
-    color: rgba(255, 255, 255, 0.035);
+    transform: translateX(-50%) perspective(800px) rotateX(16deg);
+    transform-origin: center bottom;
+    font-size: clamp(48px, 10vw, 150px);
+    font-weight: 950;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #1e1e22;
+    text-shadow:
+      0 -1px 2px rgba(255, 255, 255, 0.4),
+      0 1px 0 #3a3a40,
+      0 2px 0 #323237,
+      0 3px 0 #2b2b30,
+      0 4px 0 #242428,
+      0 5px 0 #1c1c20,
+      0 6px 0 #151518,
+      0 7px 0 #101013,
+      0 8px 0 #0a0a0d,
+      0 9px 0 #060608,
+      0 12px 20px rgba(0, 0, 0, 0.8),
+      0 25px 40px rgba(0, 0, 0, 0.95),
+      0 0 45px rgba(224, 36, 36, 0.18);
     white-space: nowrap;
     user-select: none;
     pointer-events: none;
