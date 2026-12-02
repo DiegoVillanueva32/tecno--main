@@ -1,0 +1,254 @@
+{%- comment -%}
+  Tecno+ Navidad: decoración de fondo para el carrito y la ventana de compra.
+  Papá Noel en su trineo con renos cruzando arriba, copos de nieve cayendo,
+  y un muñeco de nieve con arbolitos abajo.
+  No bloquea clics (pointer-events: none).
+  Se activa/desactiva en Configuración del tema > Navidad.
+
+  Uso: {% render 'tecno-navidad-drawer-deco' %}
+  (el contenedor padre necesita la clase "tp-xmas-has-deco")
+{%- endcomment -%}
+
+{%- if settings.navidad_drawer_deco -%}
+  {%- comment -%} Capa de fondo: nieve, muñeco de nieve y árboles {%- endcomment -%}
+  <div class="tp-xmas-deco-back" aria-hidden="true">
+    <span class="tp-xmas-flake f1">❄</span>
+    <span class="tp-xmas-flake f2">❅</span>
+    <span class="tp-xmas-flake f3">❆</span>
+    <span class="tp-xmas-flake f4">❄</span>
+    <span class="tp-xmas-flake f5">❅</span>
+    <span class="tp-xmas-flake f6">❆</span>
+    <span class="tp-xmas-flake f7">❄</span>
+    <span class="tp-xmas-flake f8">❅</span>
+
+    <svg class="tp-xmas-ground" viewBox="0 0 400 120" preserveAspectRatio="xMidYMax meet">
+      {%- comment -%} Colinas de nieve {%- endcomment -%}
+      <path d="M0 95 Q60 70 130 92 T260 88 T400 90 L400 120 L0 120 Z" fill="#eef4fb"/>
+      <path d="M0 105 Q90 88 180 104 T400 100 L400 120 L0 120 Z" fill="#e2ecf7"/>
+
+      {%- comment -%} Árboles {%- endcomment -%}
+      <g transform="translate(300 34)">
+        <rect x="17" y="50" width="6" height="10" fill="#7a4a24"/>
+        <polygon points="20,0 36,24 4,24" fill="#1f8a4c"/>
+        <polygon points="20,12 40,40 0,40" fill="#1a7a43"/>
+        <polygon points="20,26 44,56 -4,56" fill="#156b3a"/>
+        <circle cx="14" cy="30" r="2.2" fill="#ff3b3b"/>
+        <circle cx="27" cy="44" r="2.2" fill="#ffd54a"/>
+        <circle cx="22" cy="19" r="2" fill="#4aa8ff"/>
+        <circle cx="10" cy="50" r="2.2" fill="#ffd54a"/>
+        <circle cx="32" cy="52" r="2.2" fill="#ff3b3b"/>
+        <text x="20" y="3" text-anchor="middle" font-size="12" fill="#ffd54a">★</text>
+      </g>
+      <g transform="translate(352 58) scale(0.62)">
+        <rect x="17" y="50" width="6" height="10" fill="#7a4a24"/>
+        <polygon points="20,0 36,24 4,24" fill="#1f8a4c"/>
+        <polygon points="20,12 40,40 0,40" fill="#1a7a43"/>
+        <polygon points="20,26 44,56 -4,56" fill="#156b3a"/>
+      </g>
+
+      {%- comment -%} Muñeco de nieve {%- endcomment -%}
+      <g transform="translate(30 30)">
+        <circle cx="26" cy="62" r="20" fill="#ffffff" stroke="#cfdbe8" stroke-width="1.5"/>
+        <circle cx="26" cy="32" r="14" fill="#ffffff" stroke="#cfdbe8" stroke-width="1.5"/>
+        <circle cx="22" cy="29" r="1.6" fill="#222"/>
+        <circle cx="30" cy="29" r="1.6" fill="#222"/>
+        <polygon points="26,32 36,34 26,35" fill="#f28c28"/>
+        <path d="M21 38 Q26 41 31 38" stroke="#222" stroke-width="1.2" fill="none"/>
+        <rect x="14" y="42" width="24" height="5" rx="2.5" fill="#c81e1e"/>
+        <rect x="31" y="44" width="5" height="12" rx="2" fill="#c81e1e"/>
+        <rect x="15" y="14" width="22" height="4" rx="1" fill="#222"/>
+        <rect x="19" y="0" width="14" height="16" rx="1.5" fill="#222"/>
+        <rect x="19" y="10" width="14" height="3" fill="#c81e1e"/>
+        <circle cx="26" cy="56" r="1.8" fill="#222"/>
+        <circle cx="26" cy="64" r="1.8" fill="#222"/>
+        <line x1="8" y1="54" x2="-6" y2="44" stroke="#7a4a24" stroke-width="2" stroke-linecap="round"/>
+        <line x1="44" y1="54" x2="58" y2="44" stroke="#7a4a24" stroke-width="2" stroke-linecap="round"/>
+      </g>
+
+      {%- comment -%} Regalos {%- endcomment -%}
+      <g transform="translate(96 84)">
+        <rect x="0" y="6" width="20" height="16" rx="2" fill="#c81e1e"/>
+        <rect x="8" y="6" width="4" height="16" fill="#ffd54a"/>
+        <rect x="0" y="11" width="20" height="4" fill="#ffd54a"/>
+        <rect x="24" y="0" width="16" height="22" rx="2" fill="#1f8a4c"/>
+        <rect x="30" y="0" width="4" height="22" fill="#ffffff"/>
+      </g>
+    </svg>
+  </div>
+
+  {%- comment -%} Capa superior: Papá Noel volando en su trineo {%- endcomment -%}
+  <div class="tp-xmas-deco-sky" aria-hidden="true">
+    <svg class="tp-xmas-sleigh" viewBox="0 0 240 70">
+      <g class="tp-xmas-sleigh-bob">
+        {%- comment -%} Riendas {%- endcomment -%}
+        <path d="M44 34 Q70 40 92 34 Q118 28 150 40" stroke="#d4a017" stroke-width="1.4" fill="none"/>
+
+        {%- comment -%} Reno delantero (nariz roja) {%- endcomment -%}
+        <g class="tp-xmas-deer" fill="#8b5a2b">
+          <ellipse cx="22" cy="34" rx="13" ry="6.5"/>
+          <path d="M32 31 L38 21 L45 20 L44 24 L39 24 L35 33 Z"/>
+          <path d="M38 21 L35 12 L31 10 M36 15 L40 11" stroke="#6b4220" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+          <path d="M12 37 L6 47 M16 39 L15 49 M28 38 L33 47 M31 36 L37 43" stroke="#8b5a2b" stroke-width="2.4" stroke-linecap="round"/>
+          <circle cx="45.5" cy="21.5" r="2.2" fill="#ff2a2a"/>
+        </g>
+
+        {%- comment -%} Reno trasero {%- endcomment -%}
+        <g class="tp-xmas-deer" fill="#9c6633" transform="translate(52 4)">
+          <ellipse cx="22" cy="34" rx="13" ry="6.5"/>
+          <path d="M32 31 L38 21 L45 20 L44 24 L39 24 L35 33 Z"/>
+          <path d="M38 21 L35 12 L31 10 M36 15 L40 11" stroke="#6b4220" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+          <path d="M12 37 L6 47 M16 39 L15 49 M28 38 L33 47 M31 36 L37 43" stroke="#9c6633" stroke-width="2.4" stroke-linecap="round"/>
+        </g>
+
+        {%- comment -%} Saco de regalos {%- endcomment -%}
+        <ellipse cx="172" cy="30" rx="13" ry="11" fill="#8b5a2b"/>
+        <rect x="163" y="14" width="9" height="9" rx="1.5" fill="#1f8a4c"/>
+        <rect x="174" y="12" width="8" height="10" rx="1.5" fill="#4aa8ff"/>
+
+        {%- comment -%} Papá Noel {%- endcomment -%}
+        <circle cx="196" cy="30" r="11" fill="#c81e1e"/>
+        <rect x="186" y="32" width="20" height="3" fill="#222"/>
+        <circle cx="200" cy="15" r="6.5" fill="#f7c9a3"/>
+        <path d="M193 17 Q200 30 207 17 Q200 22 193 17 Z" fill="#ffffff"/>
+        <path d="M193 13 Q199 0 212 4 L207 12 Z" fill="#c81e1e"/>
+        <rect x="192" y="11" width="15" height="3.5" rx="1.75" fill="#ffffff"/>
+        <circle cx="212" cy="4.5" r="2.6" fill="#ffffff"/>
+        <path d="M188 28 Q178 34 170 38" stroke="#c81e1e" stroke-width="5" stroke-linecap="round"/>
+
+        {%- comment -%} Trineo {%- endcomment -%}
+        <path d="M150 34 L214 34 L222 24 L228 24 L222 48 Q220 54 212 54 L156 54 Q148 54 148 48 Z" fill="#b31313"/>
+        <path d="M150 38 L218 38" stroke="#ffd54a" stroke-width="2"/>
+        <path d="M140 60 L216 60 Q228 60 232 50" stroke="#d4a017" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <path d="M160 54 L158 60 M206 54 L208 60" stroke="#d4a017" stroke-width="2.5"/>
+      </g>
+
+      {%- comment -%} Estela de estrellas {%- endcomment -%}
+      <g class="tp-xmas-trail" fill="#ffd54a">
+        <circle cx="236" cy="44" r="1.8"/>
+        <circle cx="238" cy="36" r="1.2"/>
+        <circle cx="239" cy="52" r="1.4"/>
+      </g>
+    </svg>
+  </div>
+
+  <style>
+    .tp-xmas-has-deco {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .tp-xmas-has-deco > *:not(.tp-xmas-deco-back):not(.tp-xmas-deco-sky) {
+      position: relative;
+      z-index: 1;
+    }
+
+    .tp-xmas-deco-back,
+    .tp-xmas-deco-sky {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .tp-xmas-deco-back {
+      z-index: 0;
+    }
+
+    .tp-xmas-deco-sky {
+      z-index: 5;
+    }
+
+    /* Copos de nieve */
+    .tp-xmas-flake {
+      position: absolute;
+      top: -24px;
+      color: #9cc3ea;
+      opacity: 0.55;
+      animation: tp-xmas-flake-fall linear infinite;
+      font-size: 14px;
+      line-height: 1;
+    }
+    .tp-xmas-flake.f1 { left: 6%;  animation-duration: 11s; animation-delay: 0s; }
+    .tp-xmas-flake.f2 { left: 18%; animation-duration: 14s; animation-delay: 3s; font-size: 18px; }
+    .tp-xmas-flake.f3 { left: 31%; animation-duration: 12s; animation-delay: 6s; font-size: 12px; }
+    .tp-xmas-flake.f4 { left: 45%; animation-duration: 16s; animation-delay: 1.5s; font-size: 20px; opacity: 0.4; }
+    .tp-xmas-flake.f5 { left: 58%; animation-duration: 13s; animation-delay: 8s; }
+    .tp-xmas-flake.f6 { left: 70%; animation-duration: 15s; animation-delay: 4.5s; font-size: 16px; }
+    .tp-xmas-flake.f7 { left: 83%; animation-duration: 12s; animation-delay: 2s; font-size: 12px; }
+    .tp-xmas-flake.f8 { left: 93%; animation-duration: 17s; animation-delay: 7s; font-size: 18px; opacity: 0.4; }
+
+    @keyframes tp-xmas-flake-fall {
+      0%   { transform: translate3d(0, 0, 0) rotate(0deg); }
+      50%  { transform: translate3d(14px, 55vh, 0) rotate(180deg); }
+      100% { transform: translate3d(-10px, 110vh, 0) rotate(360deg); }
+    }
+
+    /* Paisaje de abajo */
+    .tp-xmas-ground {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      width: 100%;
+      height: auto;
+      max-height: 140px;
+      opacity: 0.55;
+    }
+
+    /* Papá Noel cruzando */
+    .tp-xmas-sleigh {
+      position: absolute;
+      top: 6px;
+      left: 0;
+      width: 150px;
+      height: auto;
+      transform: translateX(-180px);
+      animation: tp-xmas-sleigh-fly 14s linear infinite;
+      animation-delay: 1s;
+      filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.18));
+    }
+
+    .tp-xmas-sleigh-bob {
+      animation: tp-xmas-sleigh-bob 1.2s ease-in-out infinite;
+    }
+
+    .tp-xmas-trail {
+      animation: tp-xmas-twinkle-trail 0.8s ease-in-out infinite;
+    }
+
+    @keyframes tp-xmas-sleigh-fly {
+      0%   { transform: translate(-180px, 18px) rotate(-4deg); opacity: 0; }
+      4%   { opacity: 1; }
+      40%  { transform: translate(calc(min(520px, 100vw) * 0.55), 0px) rotate(-1deg); }
+      60%  { opacity: 1; }
+      64%  { transform: translate(calc(min(520px, 100vw) + 20px), -10px) rotate(-6deg); opacity: 0; }
+      100% { transform: translate(calc(min(520px, 100vw) + 20px), -10px) rotate(-6deg); opacity: 0; }
+    }
+
+    @keyframes tp-xmas-sleigh-bob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(4px); }
+    }
+
+    @keyframes tp-xmas-twinkle-trail {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.2; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .tp-xmas-flake,
+      .tp-xmas-sleigh-bob,
+      .tp-xmas-trail {
+        animation: none;
+      }
+      .tp-xmas-flake {
+        display: none;
+      }
+      .tp-xmas-sleigh {
+        animation: none;
+        transform: translate(40px, 0);
+        opacity: 0.9;
+      }
+    }
+  </style>
+{%- endif -%}

@@ -2,6 +2,18 @@
   "name": "t:sections.header.name",
   "type": "header",
   "sections": {
+    "tecno-navidad": {
+      "type": "tecno-navidad-efectos",
+      "settings": {
+        "show_bar": true,
+        "bar_text": "Regala tecnología esta Navidad ✨",
+        "show_countdown": true,
+        "bar_link_text": "Ver regalos",
+        "show_lights": true,
+        "show_snow": true,
+        "snow_amount": 60
+      }
+    },
     "tecno-marquee": {
       "type": "tecno-marquee",
       "settings": {
@@ -34,6 +46,7 @@
     }
   },
   "order": [
+    "tecno-navidad",
     "tecno-marquee",
     "header"
   ]

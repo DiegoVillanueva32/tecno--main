@@ -7,7 +7,8 @@
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 
 <div id="tp-checkout-drawer" class="tp-drawer-backdrop" style="display: none;" onclick="if(event.target===this) window.closeCheckout()">
-  <div class="tp-drawer-panel" onclick="event.stopPropagation()">
+  <div class="tp-drawer-panel{% if settings.navidad_drawer_deco %} tp-xmas-has-deco{% endif %}" onclick="event.stopPropagation()">
+    {%- render 'tecno-navidad-drawer-deco' -%}
     {%- comment -%} Drawer Header {%- endcomment -%}
     <div class="tp-drawer-header">
       <div class="tp-drawer-header-left">

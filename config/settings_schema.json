@@ -1465,5 +1465,21 @@
         "default": "scheme-1"
       }
     ]
+  },
+  {
+    "name": "Navidad",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "Decoración navideña de temporada. Desactívala en enero."
+      },
+      {
+        "type": "checkbox",
+        "id": "navidad_drawer_deco",
+        "label": "Decoración navideña en el carrito y la ventana de compra",
+        "info": "Papá Noel en su trineo, nieve y muñeco de nieve de fondo.",
+        "default": true
+      }
+    ]
   }
 ]

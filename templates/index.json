@@ -11,6 +11,17 @@
         "btn2_link": "https://wa.me/573043547935?text=Hola%20Tecno%2B%2C%20quiero%20asesor%C3%ADa%20para%20elegir%20un%20producto"
       }
     },
+    "tecno_navidad_promo": {
+      "type": "tecno-navidad-promo",
+      "settings": {
+        "eyebrow": "🎅 Temporada navideña",
+        "title": "Esta Navidad, regala <span>tecnología</span>",
+        "text": "Celulares, audífonos, consolas y más con envío a toda Colombia. Asegura tu regalo a tiempo para Nochebuena.",
+        "btn_text": "Ver regalos",
+        "btn_link": "/collections/all",
+        "btn2_text": "Asesoría para regalar"
+      }
+    },
     "tecno_trust": {
       "type": "tecno-trust",
       "settings": {
@@ -78,6 +89,7 @@
   },
   "order": [
     "tecno_hero",
+    "tecno_navidad_promo",
     "tecno_trust",
     "tecno_mas_vendidos",
     "tecno_destacados",
