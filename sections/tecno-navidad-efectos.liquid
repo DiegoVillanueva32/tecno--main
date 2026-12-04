@@ -3,35 +3,92 @@
   Se activa/desactiva desde el editor de temas (Encabezado > Tecno+ Navidad).
 {%- endcomment -%}
 
-{%- if section.settings.show_bar -%}
-  <div class="tp-xmas-bar" data-tp-xmas-bar>
-    <div class="tp-xmas-bar-inner">
-      <span class="tp-xmas-bar-icon" aria-hidden="true">🎄</span>
-      <span class="tp-xmas-bar-text">
-        {{ section.settings.bar_text }}
-        {%- if section.settings.show_countdown -%}
-          <strong class="tp-xmas-countdown" data-tp-xmas-countdown></strong>
+<div class="tp-xmas-top-wrap">
+  {%- if section.settings.show_bar -%}
+    <div class="tp-xmas-bar" data-tp-xmas-bar>
+      <div class="tp-xmas-bar-inner">
+        <span class="tp-xmas-bar-icon" aria-hidden="true">🎄</span>
+        <span class="tp-xmas-bar-text">
+          {{ section.settings.bar_text }}
+          {%- if section.settings.show_countdown -%}
+            <strong class="tp-xmas-countdown" data-tp-xmas-countdown></strong>
+          {%- endif -%}
+        </span>
+        {%- if section.settings.bar_link_text != blank -%}
+          <a class="tp-xmas-bar-link" href="{{ section.settings.bar_link | default: routes.all_products_collection_url }}">
+            {{ section.settings.bar_link_text }} →
+          </a>
         {%- endif -%}
-      </span>
-      {%- if section.settings.bar_link_text != blank -%}
-        <a class="tp-xmas-bar-link" href="{{ section.settings.bar_link | default: routes.all_products_collection_url }}">
-          {{ section.settings.bar_link_text }} →
-        </a>
-      {%- endif -%}
-      <span class="tp-xmas-bar-icon" aria-hidden="true">🎁</span>
+        <span class="tp-xmas-bar-icon" aria-hidden="true">🎁</span>
+      </div>
     </div>
-  </div>
-{%- endif -%}
+  {%- endif -%}
 
-{%- if section.settings.show_lights -%}
-  <div class="tp-xmas-lights" aria-hidden="true">
-    <ul>
-      {%- for i in (1..40) -%}
-        <li></li>
-      {%- endfor -%}
-    </ul>
-  </div>
-{%- endif -%}
+  {%- if section.settings.show_lights -%}
+    <div class="tp-xmas-lights" data-tp-xmas-lights aria-hidden="true">
+      <canvas class="tp-xmas-lights-canvas" data-tp-xmas-lights-canvas></canvas>
+    </div>
+  {%- endif -%}
+
+  {%- if section.settings.show_santa -%}
+    <div class="tp-xmas-top-sky" aria-hidden="true">
+      <svg class="tp-xmas-top-sleigh" viewBox="0 0 240 70">
+        <g class="tp-xmas-top-sleigh-bob">
+          {%- comment -%} Estela de estrellas detrás del trineo (izquierda) {%- endcomment -%}
+          <g class="tp-xmas-top-trail" fill="#ffd54a">
+            <circle cx="4" cy="44" r="1.8"/>
+            <circle cx="2" cy="36" r="1.2"/>
+            <circle cx="1" cy="52" r="1.4"/>
+          </g>
+
+          {%- comment -%} Trineo, bolsa y Papá Noel mirando hacia la derecha {%- endcomment -%}
+          <g transform="translate(240, 0) scale(-1, 1)">
+            {%- comment -%} Saco de regalos {%- endcomment -%}
+            <ellipse cx="172" cy="30" rx="13" ry="11" fill="#8b5a2b"/>
+            <rect x="163" y="14" width="9" height="9" rx="1.5" fill="#1f8a4c"/>
+            <rect x="174" y="12" width="8" height="10" rx="1.5" fill="#4aa8ff"/>
+
+            {%- comment -%} Papá Noel {%- endcomment -%}
+            <circle cx="196" cy="30" r="11" fill="#c81e1e"/>
+            <rect x="186" y="32" width="20" height="3" fill="#222"/>
+            <circle cx="200" cy="15" r="6.5" fill="#f7c9a3"/>
+            <path d="M193 17 Q200 30 207 17 Q200 22 193 17 Z" fill="#ffffff"/>
+            <path d="M193 13 Q199 0 212 4 L207 12 Z" fill="#c81e1e"/>
+            <rect x="192" y="11" width="15" height="3.5" rx="1.75" fill="#ffffff"/>
+            <circle cx="212" cy="4.5" r="2.6" fill="#ffffff"/>
+            <path d="M188 28 Q178 34 170 38" stroke="#c81e1e" stroke-width="5" stroke-linecap="round"/>
+
+            {%- comment -%} Trineo {%- endcomment -%}
+            <path d="M150 34 L214 34 L222 24 L228 24 L222 48 Q220 54 212 54 L156 54 Q148 54 148 48 Z" fill="#b31313"/>
+            <path d="M150 38 L218 38" stroke="#ffd54a" stroke-width="2"/>
+            <path d="M140 60 L216 60 Q228 60 232 50" stroke="#d4a017" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <path d="M160 54 L158 60 M206 54 L208 60" stroke="#d4a017" stroke-width="2.5"/>
+          </g>
+
+          {%- comment -%} Riendas del trineo (x=90) hacia los renos (derecha) {%- endcomment -%}
+          <path d="M90 40 Q125 32 168 33 Q196 34 220 26" stroke="#d4a017" stroke-width="1.4" fill="none"/>
+
+          {%- comment -%} Reno trasero mirando hacia la derecha {%- endcomment -%}
+          <g fill="#9c6633" transform="translate(136 4)">
+            <ellipse cx="22" cy="34" rx="13" ry="6.5"/>
+            <path d="M32 31 L38 21 L45 20 L44 24 L39 24 L35 33 Z"/>
+            <path d="M38 21 L35 12 L31 10 M36 15 L40 11" stroke="#6b4220" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+            <path d="M12 37 L6 47 M16 39 L15 49 M28 38 L33 47 M31 36 L37 43" stroke="#9c6633" stroke-width="2.4" stroke-linecap="round"/>
+          </g>
+
+          {%- comment -%} Reno delantero (nariz roja) mirando hacia la derecha {%- endcomment -%}
+          <g fill="#8b5a2b" transform="translate(188 0)">
+            <ellipse cx="22" cy="34" rx="13" ry="6.5"/>
+            <path d="M32 31 L38 21 L45 20 L44 24 L39 24 L35 33 Z"/>
+            <path d="M38 21 L35 12 L31 10 M36 15 L40 11" stroke="#6b4220" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+            <path d="M12 37 L6 47 M16 39 L15 49 M28 38 L33 47 M31 36 L37 43" stroke="#8b5a2b" stroke-width="2.4" stroke-linecap="round"/>
+            <circle cx="45.5" cy="21.5" r="2.2" fill="#ff2a2a"/>
+          </g>
+        </g>
+      </svg>
+    </div>
+  {%- endif -%}
+</div>
 
 {%- if section.settings.show_snow -%}
   <canvas
@@ -145,6 +202,398 @@
   })();
 </script>
 
+<script type="module">
+  import * as THREE from 'https://esm.sh/three@0.170.0';
+
+  (function () {
+    var host = document.querySelector('[data-tp-xmas-lights]');
+    var canvasEl = document.querySelector('[data-tp-xmas-lights-canvas]');
+    if (!host || !canvasEl) return;
+
+    var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var width = host.clientWidth || window.innerWidth;
+    var height = host.clientHeight || 60;
+
+    var renderer;
+    try {
+      renderer = new THREE.WebGLRenderer({
+        canvas: canvasEl,
+        alpha: true,
+        antialias: true,
+        powerPreference: 'high-performance'
+      });
+    } catch (e) {
+      return;
+    }
+
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(width, height, false);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.12;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+    var scene = new THREE.Scene();
+    // Cámara ortográfica para evitar distorsión horizontal en los bordes de una franja panorámica
+    var halfH = 1;
+    var halfW = (width / height) * halfH;
+    var camera = new THREE.OrthographicCamera(-halfW, halfW, halfH, -halfH, 0.1, 40);
+    camera.position.set(0, 0, 10);
+
+    // Iluminación ambiental y direccional para brillos metálicos en cable y casquillos
+    var ambient = new THREE.AmbientLight(0x283244, 1.4);
+    scene.add(ambient);
+
+    var keyLight = new THREE.DirectionalLight(0xeef6ff, 1.45);
+    keyLight.position.set(2, 6, 8);
+    scene.add(keyLight);
+
+    var rimLight = new THREE.DirectionalLight(0xffffff, 0.85);
+    rimLight.position.set(-4, -3, 6);
+    scene.add(rimLight);
+
+    // Textura radial procedural para el halo luminoso (bokeh / bloom)
+    function createGlowTexture() {
+      var c = document.createElement('canvas');
+      c.width = 128;
+      c.height = 128;
+      var ctx = c.getContext('2d');
+      var g = ctx.createRadialGradient(64, 64, 1, 64, 64, 64);
+      g.addColorStop(0.0, 'rgba(255, 255, 255, 0.92)');
+      g.addColorStop(0.16, 'rgba(255, 255, 255, 0.50)');
+      g.addColorStop(0.45, 'rgba(255, 255, 255, 0.16)');
+      g.addColorStop(0.78, 'rgba(255, 255, 255, 0.03)');
+      g.addColorStop(1.0, 'rgba(255, 255, 255, 0.0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 128, 128);
+      var tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    var glowTex = createGlowTexture();
+
+    // Geometría compartida realista de bombillo navideño tipo C7 / gota estilizada
+    var bulbPoints = [
+      new THREE.Vector2(0.001, -0.44),
+      new THREE.Vector2(0.032, -0.42),
+      new THREE.Vector2(0.082, -0.33),
+      new THREE.Vector2(0.115, -0.20),
+      new THREE.Vector2(0.118, -0.09),
+      new THREE.Vector2(0.092, 0.0),
+      new THREE.Vector2(0.062, 0.05)
+    ];
+    var bulbGeo = new THREE.LatheGeometry(bulbPoints, 24);
+    var filamentGeo = new THREE.SphereGeometry(0.036, 12, 10);
+    filamentGeo.scale(0.75, 1.7, 0.75);
+    var socketGeo = new THREE.CylinderGeometry(0.068, 0.078, 0.16, 16);
+    var collarGeo = new THREE.CylinderGeometry(0.072, 0.072, 0.028, 16);
+    var clipGeo = new THREE.TorusGeometry(0.038, 0.013, 8, 16);
+
+    var socketMat = new THREE.MeshStandardMaterial({
+      color: 0x15311c,
+      roughness: 0.38,
+      metalness: 0.2
+    });
+    var collarMat = new THREE.MeshStandardMaterial({
+      color: 0xd9b343,
+      roughness: 0.22,
+      metalness: 0.88
+    });
+    var wireMat = new THREE.MeshStandardMaterial({
+      color: 0x132b18,
+      roughness: 0.45,
+      metalness: 0.18
+    });
+
+    var palette = [
+      { hex: 0xe61c24, core: 0xffd0c4, name: 'red' },
+      { hex: 0x12c95b, core: 0xc9ffdd, name: 'green' },
+      { hex: 0xf5a623, core: 0xfff4c2, name: 'gold' },
+      { hex: 0x1e88ff, core: 0xc4e2ff, name: 'blue' },
+      { hex: 0xffdf9e, core: 0xffffff, name: 'warm' }
+    ];
+
+    var strandGroup = new THREE.Group();
+    scene.add(strandGroup);
+
+    var bulbs = [];
+    var dynamicLights = [];
+    var visibleHeight = 2;
+    var visibleWidth = 2;
+    var pointerX = 0;
+    var pointerSpeed = 0;
+    var lastPointerX = 0;
+
+    function clearGroup(grp) {
+      while (grp.children.length > 0) {
+        var obj = grp.children[0];
+        grp.remove(obj);
+        if (obj.geometry && obj.geometry !== bulbGeo && obj.geometry !== filamentGeo && obj.geometry !== socketGeo && obj.geometry !== collarGeo && obj.geometry !== clipGeo) {
+          obj.geometry.dispose();
+        }
+        if (obj.material && obj.material !== socketMat && obj.material !== collarMat && obj.material !== wireMat) {
+          if (Array.isArray(obj.material)) obj.material.forEach(function (m) { m.dispose(); });
+          else obj.material.dispose();
+        }
+        if (obj.children && obj.children.length > 0) clearGroup(obj);
+      }
+    }
+
+    function buildStrand() {
+      clearGroup(strandGroup);
+      bulbs = [];
+      dynamicLights = [];
+
+      width = host.clientWidth || window.innerWidth;
+      height = host.clientHeight || 60;
+      halfH = 1;
+      halfW = (width / height) * halfH;
+      camera.left = -halfW;
+      camera.right = halfW;
+      camera.top = halfH;
+      camera.bottom = -halfH;
+      camera.updateProjectionMatrix();
+      renderer.setSize(width, height, false);
+
+      visibleHeight = halfH * 2;
+      visibleWidth = halfW * 2;
+
+      var bulbScale = 1.08;
+      var numBulbs = Math.max(16, Math.min(44, Math.round(width / 38)));
+      var swags = Math.max(3, Math.round(numBulbs / 4.5));
+      var topY = 0.88;
+      var sagDepth = 0.24;
+      var spanW = visibleWidth + 0.6;
+
+      // Curva con caída natural (catenaria) para dos cables trenzados
+      var cableSamples = Math.max(80, numBulbs * 4);
+      var ptsA = [];
+      var ptsB = [];
+      for (var s = 0; s <= cableSamples; s++) {
+        var t = s / cableSamples;
+        var x = -spanW / 2 + t * spanW;
+        var swagPhase = (t * swags) % 1;
+        var sag = Math.sin(swagPhase * Math.PI) * sagDepth;
+        var twist = t * swags * Math.PI * 10;
+        var yBase = topY - sag;
+        ptsA.push(new THREE.Vector3(x, yBase + Math.sin(twist) * 0.022, Math.cos(twist) * 0.022));
+        ptsB.push(new THREE.Vector3(x, yBase - Math.sin(twist) * 0.022, -Math.cos(twist) * 0.022));
+      }
+
+      var curveA = new THREE.CatmullRomCurve3(ptsA);
+      var curveB = new THREE.CatmullRomCurve3(ptsB);
+      var tubeA = new THREE.Mesh(new THREE.TubeGeometry(curveA, cableSamples, 0.022, 6, false), wireMat);
+      var tubeB = new THREE.Mesh(new THREE.TubeGeometry(curveB, cableSamples, 0.018, 6, false), wireMat);
+      strandGroup.add(tubeA);
+      strandGroup.add(tubeB);
+
+      // Algunas PointLights suaves para iluminar el cable con los colores de los bombillos
+      var lightCount = Math.min(6, Math.max(3, Math.floor(numBulbs / 6)));
+      for (var l = 0; l < lightCount; l++) {
+        var lt = (l + 0.5) / lightCount;
+        var pt = curveA.getPointAt(lt);
+        var cInfo = palette[l % palette.length];
+        var pl = new THREE.PointLight(cInfo.hex, 1.8, visibleWidth * 0.28, 1.4);
+        pl.position.set(pt.x, pt.y - 0.35, 0.8);
+        strandGroup.add(pl);
+        dynamicLights.push({ light: pl, phase: l * 1.1 });
+      }
+
+      for (var i = 0; i < numBulbs; i++) {
+        var u = (i + 0.5) / numBulbs;
+        var anchor = curveA.getPointAt(u);
+        var tangent = curveA.getTangentAt(u);
+        var colorDef = palette[i % palette.length];
+
+        var pivot = new THREE.Group();
+        pivot.position.set(anchor.x, anchor.y, 0);
+        pivot.scale.setScalar(bulbScale);
+
+        // Inclinación inicial siguiendo ligeramente la curvatura del cable
+        var baseTilt = THREE.MathUtils.clamp(tangent.y * 0.28, -0.22, 0.22);
+        pivot.rotation.z = baseTilt;
+
+        var clip = new THREE.Mesh(clipGeo, wireMat);
+        clip.position.y = 0.01;
+        pivot.add(clip);
+
+        var socket = new THREE.Mesh(socketGeo, socketMat);
+        socket.position.y = -0.07;
+        pivot.add(socket);
+
+        var collar = new THREE.Mesh(collarGeo, collarMat);
+        collar.position.y = -0.155;
+        pivot.add(collar);
+
+        var glassMat = new THREE.MeshPhysicalMaterial({
+          color: colorDef.hex,
+          emissive: colorDef.hex,
+          emissiveIntensity: 0.9,
+          roughness: 0.1,
+          metalness: 0.06,
+          clearcoat: 1.0,
+          clearcoatRoughness: 0.05,
+          transparent: true,
+          opacity: 0.88,
+          side: THREE.DoubleSide
+        });
+        var glass = new THREE.Mesh(bulbGeo, glassMat);
+        glass.position.y = -0.21;
+        pivot.add(glass);
+
+        var filMat = new THREE.MeshBasicMaterial({
+          color: colorDef.core,
+          transparent: true,
+          opacity: 0.88
+        });
+        var filament = new THREE.Mesh(filamentGeo, filMat);
+        filament.position.y = -0.43;
+        pivot.add(filament);
+
+        // Halo volumétrico en color + núcleo brillante sutil
+        var spriteMat = new THREE.SpriteMaterial({
+          map: glowTex,
+          color: colorDef.hex,
+          transparent: true,
+          opacity: 0.42,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false
+        });
+        var halo = new THREE.Sprite(spriteMat);
+        halo.position.set(0, -0.44, -0.15);
+        halo.scale.set(0.74, 0.74, 1);
+        pivot.add(halo);
+
+        var coreSpriteMat = new THREE.SpriteMaterial({
+          map: glowTex,
+          color: colorDef.core,
+          transparent: true,
+          opacity: 0.22,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false
+        });
+        var coreHalo = new THREE.Sprite(coreSpriteMat);
+        coreHalo.position.set(0, -0.44, 0.12);
+        coreHalo.scale.set(0.30, 0.30, 1);
+        pivot.add(coreHalo);
+
+        strandGroup.add(pivot);
+
+        bulbs.push({
+          pivot: pivot,
+          glassMat: glassMat,
+          filMat: filMat,
+          haloMat: spriteMat,
+          coreHaloMat: coreSpriteMat,
+          halo: halo,
+          baseTilt: baseTilt,
+          phase: i * 0.78 + (i % 3) * 0.45,
+          speed: 1.45 + (i % 5) * 0.28,
+          swayPhase: i * 0.55,
+          u: u,
+          windOffset: 0
+        });
+      }
+    }
+
+    buildStrand();
+
+    window.addEventListener('mousemove', function (e) {
+      if (e.clientY > 180) return;
+      var nx = e.clientX / (window.innerWidth || 1);
+      pointerSpeed = THREE.MathUtils.clamp((nx - lastPointerX) * 18, -0.45, 0.45);
+      lastPointerX = nx;
+      pointerX = nx;
+    }, { passive: true });
+
+    var isVisible = true;
+    var isInViewport = true;
+    var animId = null;
+    var clock = new THREE.Clock();
+
+    function renderFrame(elapsed) {
+      pointerSpeed *= 0.92;
+
+      for (var i = 0; i < bulbs.length; i++) {
+        var b = bulbs[i];
+        // Parpadeo orgánico realista (respiración suave + destello cálido)
+        var wave = 0.5 + 0.5 * Math.sin(elapsed * b.speed + b.phase);
+        var sparkle = Math.pow(0.5 + 0.5 * Math.sin(elapsed * 0.85 + b.phase * 1.7), 3);
+        var intensity = 0.25 + 0.75 * (0.65 * wave + 0.35 * sparkle);
+
+        b.glassMat.emissiveIntensity = 0.22 + intensity * 0.95;
+        b.filMat.opacity = 0.22 + intensity * 0.72;
+        b.haloMat.opacity = 0.12 + intensity * 0.38;
+        b.coreHaloMat.opacity = 0.06 + intensity * 0.24;
+        var hs = 0.58 + intensity * 0.35;
+        b.halo.scale.set(hs, hs, 1);
+
+        // Balanceo 3D natural en X y Z + leve reacción al cursor
+        var distToMouse = Math.abs(b.u - pointerX);
+        if (distToMouse < 0.14 && Math.abs(pointerSpeed) > 0.005) {
+          b.windOffset += pointerSpeed * (1 - distToMouse / 0.14) * 0.12;
+        }
+        b.windOffset *= 0.94;
+
+        b.pivot.rotation.z = b.baseTilt + Math.sin(elapsed * 1.35 + b.swayPhase) * 0.045 + b.windOffset;
+        b.pivot.rotation.x = Math.sin(elapsed * 1.1 + b.swayPhase * 1.3) * 0.075;
+        b.pivot.rotation.y = Math.cos(elapsed * 0.9 + b.swayPhase) * 0.25;
+      }
+
+      for (var l = 0; l < dynamicLights.length; l++) {
+        var dl = dynamicLights[l];
+        dl.light.intensity = 1.2 + 0.9 * (0.5 + 0.5 * Math.sin(elapsed * 1.6 + dl.phase));
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    function animate() {
+      if (!isVisible || !isInViewport) {
+        animId = null;
+        return;
+      }
+      animId = requestAnimationFrame(animate);
+      renderFrame(clock.getElapsedTime());
+    }
+
+    function startLoop() {
+      if (reducedMotion) {
+        renderFrame(1.2);
+        return;
+      }
+      if (!animId && isVisible && isInViewport) {
+        clock.start();
+        animate();
+      }
+    }
+
+    document.addEventListener('visibilitychange', function () {
+      isVisible = !document.hidden;
+      if (isVisible) startLoop();
+    });
+
+    if ('IntersectionObserver' in window) {
+      var obs = new IntersectionObserver(function (entries) {
+        isInViewport = entries[0] && entries[0].isIntersecting;
+        if (isInViewport) startLoop();
+      }, { threshold: 0.01 });
+      obs.observe(host);
+    }
+
+    var resizeTimer;
+    window.addEventListener('resize', function () {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(function () {
+        buildStrand();
+        if (reducedMotion) renderFrame(1.2);
+      }, 150);
+    });
+
+    startLoop();
+  })();
+</script>
+
 {% stylesheet %}
   .tp-xmas-bar {
     background: linear-gradient(90deg, #7a0b0b 0%, #c81e1e 35%, #0f5132 65%, #7a0b0b 100%);
@@ -201,107 +650,91 @@
     50% { background-position: 100% 50%; }
   }
 
-  /* ---- Guirnalda de luces ---- */
+  /* ---- Guirnalda de luces 3D Three.js ---- */
   .tp-xmas-lights {
+    display: block !important;
     position: relative;
-    height: 22px;
+    width: 100%;
+    height: 60px;
     overflow: hidden;
-    background: #0c0c0c;
+    background: linear-gradient(180deg, #0b0d12 0%, #12161f 70%, #07090d 100%);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
     pointer-events: none;
   }
 
-  .tp-xmas-lights ul {
-    display: flex;
-    justify-content: space-between;
-    margin: 0;
-    padding: 0 6px;
-    list-style: none;
-    white-space: nowrap;
-    position: relative;
-    top: -2px;
+  .tp-xmas-lights-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
   }
 
-  .tp-xmas-lights ul::before {
-    content: "";
+  .tp-xmas-top-wrap {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .tp-xmas-top-sky {
     position: absolute;
     left: 0;
     right: 0;
-    top: 4px;
-    border-top: 2px solid #1f2a1f;
+    bottom: 0;
+    height: 60px;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 4;
   }
 
-  .tp-xmas-lights li {
-    position: relative;
-    flex: 0 0 auto;
-    width: 9px;
-    height: 14px;
-    margin-top: 6px;
-    border-radius: 50%;
-    background: #ff3b3b;
-    box-shadow: 0 4px 14px 2px rgba(255, 59, 59, 0.9);
-    animation: tp-xmas-flash-red 1.6s infinite ease-in-out;
-  }
-
-  .tp-xmas-lights li::before {
-    content: "";
+  .tp-xmas-top-sleigh {
     position: absolute;
-    top: -4px;
-    left: 1px;
-    width: 7px;
-    height: 5px;
-    border-radius: 2px;
-    background: #2d2d2d;
+    bottom: 6px;
+    left: 0;
+    width: 145px;
+    height: auto;
+    transform: translateX(-180px);
+    animation: tp-xmas-top-sleigh-fly 16s linear infinite;
+    filter: drop-shadow(0 2px 8px rgba(255, 224, 138, 0.35));
   }
 
-  .tp-xmas-lights li:nth-child(4n + 2) {
-    background: #2ecc71;
-    box-shadow: 0 4px 14px 2px rgba(46, 204, 113, 0.9);
-    animation-name: tp-xmas-flash-green;
-    animation-duration: 2s;
+  .tp-xmas-top-sleigh-bob {
+    animation: tp-xmas-top-sleigh-bob 1.2s ease-in-out infinite;
   }
 
-  .tp-xmas-lights li:nth-child(4n + 3) {
-    background: #ffd54a;
-    box-shadow: 0 4px 14px 2px rgba(255, 213, 74, 0.9);
-    animation-name: tp-xmas-flash-gold;
-    animation-duration: 1.3s;
+  .tp-xmas-top-trail {
+    animation: tp-xmas-top-twinkle 0.8s ease-in-out infinite;
   }
 
-  .tp-xmas-lights li:nth-child(4n + 4) {
-    background: #4aa8ff;
-    box-shadow: 0 4px 14px 2px rgba(74, 168, 255, 0.9);
-    animation-name: tp-xmas-flash-blue;
-    animation-duration: 1.8s;
+  @keyframes tp-xmas-top-sleigh-fly {
+    0%   { transform: translate(-180px, 6px) rotate(-3deg); opacity: 0; }
+    4%   { opacity: 1; }
+    50%  { transform: translate(50vw, -4px) rotate(1deg); opacity: 1; }
+    96%  { opacity: 1; }
+    100% { transform: translate(calc(100vw + 40px), -8px) rotate(-4deg); opacity: 0; }
   }
 
-  .tp-xmas-lights li:nth-child(odd) {
-    animation-delay: 0.4s;
+  @keyframes tp-xmas-top-sleigh-bob {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(3px); }
+  }
+
+  @keyframes tp-xmas-top-twinkle {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.2; }
   }
 
   @media screen and (max-width: 749px) {
-    .tp-xmas-lights li:nth-child(n + 21) {
-      display: none;
+    .tp-xmas-top-sky {
+      height: 48px;
+    }
+    .tp-xmas-top-sleigh {
+      width: 105px;
+      bottom: 4px;
+    }
+    .tp-xmas-lights {
+      height: 48px;
     }
     .tp-xmas-bar {
       font-size: 12px;
     }
-  }
-
-  @keyframes tp-xmas-flash-red {
-    0%, 100% { background: #ff3b3b; box-shadow: 0 4px 14px 2px rgba(255, 59, 59, 0.9); }
-    50% { background: rgba(255, 59, 59, 0.35); box-shadow: 0 4px 14px 2px rgba(255, 59, 59, 0.15); }
-  }
-  @keyframes tp-xmas-flash-green {
-    0%, 100% { background: #2ecc71; box-shadow: 0 4px 14px 2px rgba(46, 204, 113, 0.9); }
-    50% { background: rgba(46, 204, 113, 0.35); box-shadow: 0 4px 14px 2px rgba(46, 204, 113, 0.15); }
-  }
-  @keyframes tp-xmas-flash-gold {
-    0%, 100% { background: #ffd54a; box-shadow: 0 4px 14px 2px rgba(255, 213, 74, 0.9); }
-    50% { background: rgba(255, 213, 74, 0.35); box-shadow: 0 4px 14px 2px rgba(255, 213, 74, 0.15); }
-  }
-  @keyframes tp-xmas-flash-blue {
-    0%, 100% { background: #4aa8ff; box-shadow: 0 4px 14px 2px rgba(74, 168, 255, 0.9); }
-    50% { background: rgba(74, 168, 255, 0.35); box-shadow: 0 4px 14px 2px rgba(74, 168, 255, 0.15); }
   }
 
   /* ---- Nieve ---- */
@@ -316,8 +749,14 @@
 
   @media (prefers-reduced-motion: reduce) {
     .tp-xmas-bar,
-    .tp-xmas-lights li {
+    .tp-xmas-top-sleigh-bob,
+    .tp-xmas-top-trail {
       animation: none;
+    }
+    .tp-xmas-top-sleigh {
+      animation: none;
+      transform: translate(24px, 0);
+      opacity: 0.95;
     }
   }
 {% endstylesheet %}
@@ -354,8 +793,7 @@
     {
       "type": "text",
       "id": "bar_link_text",
-      "label": "Texto del enlace",
-      "default": "Ver regalos"
+      "label": "Texto del enlace"
     },
     {
       "type": "url",
@@ -370,6 +808,12 @@
       "type": "checkbox",
       "id": "show_lights",
       "label": "Mostrar guirnalda de luces",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_santa",
+      "label": "Mostrar Papá Noel en trineo",
       "default": true
     },
     {

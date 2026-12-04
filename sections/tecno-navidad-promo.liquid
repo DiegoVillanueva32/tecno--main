@@ -5,39 +5,40 @@
 {%- endcomment -%}
 
 {%- assign img = section.settings.image -%}
-{%- assign img_mobile = section.settings.image_mobile | default: img -%}
 {%- assign only_image = section.settings.only_image -%}
+{%- if img != blank -%}
+  {%- assign bg_url = img | image_url: width: 2400 -%}
+{%- else -%}
+  {%- assign bg_url = 'navidad.png' | asset_url -%}
+{%- endif -%}
 
-<section class="tp-xmas-promo{% if img != blank %} has-image{% endif %}{% if only_image and img != blank %} is-only-image{% endif %}" id="navidad">
-  {%- if only_image and img != blank -%}
+<script type="module" src="https://cdn.jsdelivr.net/npm/img-auto-parallax-cdn@0.1/dist/define.mjs"></script>
+
+<section class="tp-xmas-promo has-image{% if only_image %} is-only-image{% endif %}" id="navidad">
+  {%- if only_image -%}
     {%- capture image_link -%}{{ section.settings.btn_link | default: routes.all_products_collection_url }}{%- endcapture -%}
     <a href="{{ image_link }}" class="tp-xmas-promo-imglink" aria-label="{{ section.settings.title | strip_html | escape }}">
-      <picture>
-        <source media="(max-width: 749px)" srcset="{{ img_mobile | image_url: width: 1200 }}">
-        {{ img | image_url: width: 2400 | image_tag: loading: 'lazy', class: 'tp-xmas-promo-fullimg', alt: section.settings.title | strip_html | escape }}
-      </picture>
+      <img-auto-parallax
+        src="{{ bg_url }}"
+        width="2131"
+        height="738"
+        crossorigin="anonymous"
+        class="tp-xmas-promo-fullimg"
+        alt="{{ section.settings.title | strip_html | escape }}"
+      ></img-auto-parallax>
     </a>
   {%- else -%}
     <div class="tp-xmas-promo-card">
-      {%- if img != blank -%}
-        <picture class="tp-xmas-promo-bg">
-          <source media="(max-width: 749px)" srcset="{{ img_mobile | image_url: width: 1200 }}">
-          {{ img | image_url: width: 2400 | image_tag: loading: 'lazy', alt: '' }}
-        </picture>
-        <div class="tp-xmas-promo-overlay"></div>
-      {%- else -%}
-        <div class="tp-xmas-promo-deco" aria-hidden="true">
-          <span class="tp-xmas-ornament o1"></span>
-          <span class="tp-xmas-ornament o2"></span>
-          <span class="tp-xmas-ornament o3"></span>
-          <span class="tp-xmas-ornament o4"></span>
-          <span class="tp-xmas-star s1">✦</span>
-          <span class="tp-xmas-star s2">✦</span>
-          <span class="tp-xmas-star s3">✧</span>
-          <span class="tp-xmas-star s4">✦</span>
-          <span class="tp-xmas-tree">🎄</span>
-        </div>
-      {%- endif -%}
+      <div class="tp-xmas-promo-bg">
+        <img-auto-parallax
+          src="{{ bg_url }}"
+          width="2131"
+          height="738"
+          crossorigin="anonymous"
+          alt="{{ section.settings.title | strip_html | escape }}"
+        ></img-auto-parallax>
+      </div>
+      <div class="tp-xmas-promo-overlay"></div>
 
       <div class="tp-xmas-promo-content">
         {%- if section.settings.eyebrow != blank -%}
@@ -89,24 +90,23 @@
   }
 
   .tp-xmas-promo-card {
-    min-height: 320px;
+    min-height: 400px;
     display: flex;
     align-items: center;
-    padding: 48px 40px;
-    background:
-      radial-gradient(circle at 85% 20%, rgba(255, 213, 74, 0.25), transparent 40%),
-      radial-gradient(circle at 10% 90%, rgba(46, 204, 113, 0.25), transparent 45%),
-      linear-gradient(135deg, #5c0606 0%, #b31313 45%, #0b3d26 100%);
-    color: #ffffff;
-    box-shadow: 0 20px 50px rgba(179, 19, 19, 0.25);
+    padding: 48px 44px;
+    background: #4da1f7;
+    color: #111111;
+    box-shadow: 0 20px 50px rgba(15, 52, 96, 0.18);
   }
 
   .tp-xmas-promo-fullimg,
-  .tp-xmas-promo-bg img {
+  .tp-xmas-promo-bg img,
+  .tp-xmas-promo-bg img-auto-parallax {
     display: block;
     width: 100%;
     height: 100%;
     object-fit: cover;
+    object-position: right center;
   }
 
   .tp-xmas-promo-fullimg {
@@ -116,26 +116,35 @@
   .tp-xmas-promo-bg {
     position: absolute;
     inset: 0;
+    z-index: 0;
   }
 
   .tp-xmas-promo-overlay {
     position: absolute;
     inset: 0;
-    background: linear-gradient(90deg, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.35) 55%, rgba(0, 0, 0, 0) 100%);
+    z-index: 1;
+    pointer-events: none;
+    background: linear-gradient(90deg, rgba(10, 32, 68, 0.72) 0%, rgba(10, 32, 68, 0.44) 44%, rgba(10, 32, 68, 0.0) 68%);
   }
 
   .tp-xmas-promo-content {
     position: relative;
     z-index: 2;
     max-width: 560px;
+    pointer-events: none;
+  }
+
+  .tp-xmas-promo-actions a {
+    pointer-events: auto;
   }
 
   .tp-xmas-promo-eyebrow {
     display: inline-block;
     padding: 5px 14px;
     border-radius: 999px;
-    background: rgba(255, 255, 255, 0.16);
-    border: 1px solid rgba(255, 255, 255, 0.3);
+    background: rgba(255, 255, 255, 0.78);
+    border: 1px solid rgba(17, 17, 17, 0.2);
+    color: #111111;
     font-size: 12px;
     font-weight: 800;
     letter-spacing: 0.12em;
@@ -144,21 +153,24 @@
 
   .tp-xmas-promo-title {
     margin: 16px 0 12px;
-    color: #ffffff;
+    color: #111111;
     font-size: clamp(28px, 4.5vw, 46px);
     line-height: 1.1;
     font-weight: 800;
+    text-shadow: 0 2px 10px rgba(255, 255, 255, 0.65);
   }
 
   .tp-xmas-promo-title span {
-    color: #ffd54a;
+    color: #e02424;
   }
 
   .tp-xmas-promo-text {
     margin: 0 0 24px;
     font-size: 16px;
     line-height: 1.55;
-    color: rgba(255, 255, 255, 0.9);
+    font-weight: 600;
+    color: #111111;
+    text-shadow: 0 1px 10px rgba(255, 255, 255, 0.85);
   }
 
   .tp-xmas-promo-actions {
@@ -190,13 +202,17 @@
   }
 
   .tp-xmas-btn-secondary {
-    background: transparent;
-    color: #ffffff;
-    border: 1.5px solid rgba(255, 255, 255, 0.7);
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    color: #111111;
+    border: 1.5px solid #111111;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.1);
   }
 
   .tp-xmas-btn-secondary:hover {
-    background: rgba(255, 255, 255, 0.12);
+    background: #111111;
+    color: #ffffff;
   }
 
   /* ---- Decoración CSS (cuando no hay imagen) ---- */
@@ -280,7 +296,10 @@
       align-items: flex-end;
     }
     .tp-xmas-promo-overlay {
-      background: linear-gradient(0deg, rgba(0, 0, 0, 0.78) 0%, rgba(0, 0, 0, 0.3) 70%, rgba(0, 0, 0, 0.1) 100%);
+      background: linear-gradient(0deg, rgba(10, 32, 68, 0.78) 0%, rgba(10, 32, 68, 0.32) 65%, rgba(10, 32, 68, 0.05) 100%);
+    }
+    .tp-xmas-promo-bg img-auto-parallax {
+      object-position: 78% center;
     }
     .tp-xmas-tree {
       right: 50%;
@@ -364,8 +383,7 @@
     {
       "type": "text",
       "id": "btn_text",
-      "label": "Texto botón principal",
-      "default": "Ver regalos"
+      "label": "Texto botón principal"
     },
     {
       "type": "url",
