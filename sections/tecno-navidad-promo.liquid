@@ -6,12 +6,19 @@
 
 {%- assign img = section.settings.image -%}
 {%- assign only_image = section.settings.only_image -%}
+{%- assign depth_url = '' -%}
 {%- if img != blank -%}
   {%- assign bg_url = img | image_url: width: 2400 -%}
 {%- else -%}
-  {%- assign bg_url = 'navidad.png' | asset_url -%}
+  {%- assign bg_url = 'navidad.webp' | asset_url -%}
+  {%- assign depth_url = 'navidad-depth.webp' | asset_url -%}
 {%- endif -%}
 
+<link rel="preload" as="image" href="{{ bg_url }}" crossorigin="anonymous">
+{%- if depth_url != blank -%}
+  <link rel="preload" as="image" href="{{ depth_url }}" crossorigin="anonymous">
+{%- endif -%}
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/img-auto-parallax-cdn@0.1/dist/define.mjs">
 <script type="module" src="https://cdn.jsdelivr.net/npm/img-auto-parallax-cdn@0.1/dist/define.mjs"></script>
 
 <section class="tp-xmas-promo has-image{% if only_image %} is-only-image{% endif %}" id="navidad">
@@ -20,8 +27,13 @@
     <a href="{{ image_link }}" class="tp-xmas-promo-imglink" aria-label="{{ section.settings.title | strip_html | escape }}">
       <img-auto-parallax
         src="{{ bg_url }}"
+        {% if depth_url != blank %}src-depth="{{ depth_url }}"{% endif %}
         width="2131"
         height="738"
+        loading="eager"
+        fetchpriority="high"
+        idle="sway"
+        trigger="page-hover gyro"
         crossorigin="anonymous"
         class="tp-xmas-promo-fullimg"
         alt="{{ section.settings.title | strip_html | escape }}"
@@ -32,8 +44,13 @@
       <div class="tp-xmas-promo-bg">
         <img-auto-parallax
           src="{{ bg_url }}"
+          {% if depth_url != blank %}src-depth="{{ depth_url }}"{% endif %}
           width="2131"
           height="738"
+          loading="eager"
+          fetchpriority="high"
+          idle="sway"
+          trigger="page-hover gyro"
           crossorigin="anonymous"
           alt="{{ section.settings.title | strip_html | escape }}"
         ></img-auto-parallax>
@@ -107,6 +124,7 @@
     height: 100%;
     object-fit: cover;
     object-position: right center;
+    --img-auto-parallax-fade: 0.06s;
   }
 
   .tp-xmas-promo-fullimg {
