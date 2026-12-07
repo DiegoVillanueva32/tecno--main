@@ -16,13 +16,14 @@
       }}
     {%- else -%}
       <img
-        src="{{ 'espacio-tecnologico-fondo.png' | asset_url }}"
+        src="{{ 'espacio-tecnologico-fondo.webp' | asset_url }}"
         alt="Tecno+ Espacio Tecnológico"
         class="tp-hero-bg-img"
         loading="eager"
+        decoding="async"
         fetchpriority="high"
-        width="2560"
-        height="1440"
+        width="1920"
+        height="1080"
       >
     {%- endif -%}
     <div class="tp-hero-bg-overlay"></div>
@@ -505,9 +506,6 @@
     object-fit: cover;
     object-position: center center;
     display: block;
-    filter: blur(4px);
-    transform: scale(1.05);
-    transition: filter 0.3s ease;
   }
 
   .tp-hero-bg-overlay {
@@ -640,11 +638,9 @@
     position: relative;
     min-width: 0;
     padding: 18px 18px 62px;
-    border: 1px solid rgba(255, 255, 255, 0.7);
+    border: 1px solid rgba(255, 255, 255, 0.78);
     border-radius: 30px;
-    background: rgba(255, 255, 255, 0.92);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
+    background: rgba(255, 255, 255, 0.96);
     box-shadow: 0 24px 60px rgba(17, 24, 39, 0.12);
   }
 

@@ -14,13 +14,6 @@
   {%- assign depth_url = 'navidad-depth.webp' | asset_url -%}
 {%- endif -%}
 
-<link rel="preload" as="image" href="{{ bg_url }}" crossorigin="anonymous">
-{%- if depth_url != blank -%}
-  <link rel="preload" as="image" href="{{ depth_url }}" crossorigin="anonymous">
-{%- endif -%}
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/img-auto-parallax-cdn@0.1/dist/define.mjs">
-<script type="module" src="https://cdn.jsdelivr.net/npm/img-auto-parallax-cdn@0.1/dist/define.mjs"></script>
-
 <section class="tp-xmas-promo has-image{% if only_image %} is-only-image{% endif %}" id="navidad">
   {%- if only_image -%}
     {%- capture image_link -%}{{ section.settings.btn_link | default: routes.all_products_collection_url }}{%- endcapture -%}
@@ -30,27 +23,25 @@
         {% if depth_url != blank %}src-depth="{{ depth_url }}"{% endif %}
         width="2131"
         height="738"
-        loading="eager"
-        fetchpriority="high"
-        idle="sway"
-        trigger="page-hover gyro"
+        loading="lazy"
+        decoding="async"
+        trigger="self-hover gyro"
         crossorigin="anonymous"
         class="tp-xmas-promo-fullimg"
         alt="{{ section.settings.title | strip_html | escape }}"
       ></img-auto-parallax>
     </a>
   {%- else -%}
-    <div class="tp-xmas-promo-card">
+    <div class="tp-xmas-promo-card" style="background-image: url('{{ bg_url }}'); background-position: right center; background-size: cover; background-repeat: no-repeat;">
       <div class="tp-xmas-promo-bg">
         <img-auto-parallax
           src="{{ bg_url }}"
           {% if depth_url != blank %}src-depth="{{ depth_url }}"{% endif %}
           width="2131"
           height="738"
-          loading="eager"
-          fetchpriority="high"
-          idle="sway"
-          trigger="page-hover gyro"
+          loading="lazy"
+          decoding="async"
+          trigger="self-hover gyro"
           crossorigin="anonymous"
           alt="{{ section.settings.title | strip_html | escape }}"
         ></img-auto-parallax>
@@ -88,6 +79,33 @@
     </div>
   {%- endif -%}
 </section>
+
+<script>
+  (function () {
+    var sec = document.getElementById('navidad');
+    if (!sec) return;
+    var loaded = false;
+    function loadParallax() {
+      if (loaded) return;
+      loaded = true;
+      var s = document.createElement('script');
+      s.type = 'module';
+      s.src = 'https://cdn.jsdelivr.net/npm/img-auto-parallax-cdn@0.1/dist/define.mjs';
+      document.head.appendChild(s);
+    }
+    if ('IntersectionObserver' in window) {
+      var obs = new IntersectionObserver(function (entries) {
+        if (entries[0] && entries[0].isIntersecting) {
+          obs.disconnect();
+          loadParallax();
+        }
+      }, { rootMargin: '400px 0px' });
+      obs.observe(sec);
+    } else {
+      window.addEventListener('load', function () { setTimeout(loadParallax, 800); }, { once: true });
+    }
+  })();
+</script>
 
 {% stylesheet %}
   .tp-xmas-promo {

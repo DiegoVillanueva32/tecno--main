@@ -122,7 +122,7 @@
       }
     }
 
-    // ---- Nieve ----
+    // ---- Nieve optimizada (sin shadowBlur en tiempo real + inicio diferido) ----
     var canvas = document.querySelector('[data-tp-xmas-snow]');
     if (!canvas || !canvas.getContext) return;
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -130,475 +130,423 @@
       return;
     }
 
-    var ctx = canvas.getContext('2d');
-    var flakes = [];
-    var w = 0;
-    var h = 0;
-    var running = true;
-    var base = parseInt(canvas.getAttribute('data-amount'), 10) || 60;
+    function bootSnow() {
+      var ctx = canvas.getContext('2d');
+      var flakes = [];
+      var w = 0;
+      var h = 0;
+      var running = !document.hidden;
+      var base = Math.min(parseInt(canvas.getAttribute('data-amount'), 10) || 45, 48);
 
-    function resize() {
-      var dpr = Math.min(window.devicePixelRatio || 1, 2);
-      w = window.innerWidth;
-      h = window.innerHeight;
-      canvas.width = w * dpr;
-      canvas.height = h * dpr;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    }
+      // Sprite pre-renderizado una sola vez (evita shadowBlur por cuadro que traba la CPU)
+      var sprite = document.createElement('canvas');
+      sprite.width = 24;
+      sprite.height = 24;
+      var sctx = sprite.getContext('2d');
+      var grad = sctx.createRadialGradient(12, 12, 1, 12, 12, 11);
+      grad.addColorStop(0, 'rgba(255, 255, 255, 1)');
+      grad.addColorStop(0.45, 'rgba(240, 248, 255, 0.75)');
+      grad.addColorStop(1, 'rgba(190, 215, 255, 0)');
+      sctx.fillStyle = grad;
+      sctx.fillRect(0, 0, 24, 24);
 
-    function makeFlake(randomY) {
-      return {
-        x: Math.random() * w,
-        y: randomY ? Math.random() * h : -10,
-        r: Math.random() * 2.6 + 1,
-        speed: Math.random() * 0.8 + 0.4,
-        drift: Math.random() * 0.6 - 0.3,
-        phase: Math.random() * Math.PI * 2,
-        alpha: Math.random() * 0.5 + 0.45
-      };
-    }
-
-    function init() {
-      resize();
-      // menos copos en celulares para no afectar el rendimiento
-      var count = w < 750 ? Math.round(base * 0.5) : base;
-      flakes = [];
-      for (var i = 0; i < count; i++) flakes.push(makeFlake(true));
-    }
-
-    function draw() {
-      if (!running) return;
-      ctx.clearRect(0, 0, w, h);
-      for (var i = 0; i < flakes.length; i++) {
-        var f = flakes[i];
-        f.phase += 0.01;
-        f.y += f.speed;
-        f.x += f.drift + Math.sin(f.phase) * 0.35;
-        if (f.y > h + 10 || f.x < -10 || f.x > w + 10) flakes[i] = makeFlake(false);
-        ctx.beginPath();
-        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(255,255,255,' + f.alpha + ')';
-        ctx.shadowColor = 'rgba(180,200,255,0.6)';
-        ctx.shadowBlur = 4;
-        ctx.fill();
+      function resize() {
+        w = window.innerWidth;
+        h = window.innerHeight;
+        canvas.width = w;
+        canvas.height = h;
       }
+
+      function makeFlake(randomY) {
+        var r = Math.random() * 2.4 + 1.1;
+        return {
+          x: Math.random() * w,
+          y: randomY ? Math.random() * h : -12,
+          size: r * 3.4,
+          speed: Math.random() * 0.9 + 0.5,
+          drift: Math.random() * 0.5 - 0.25,
+          phase: Math.random() * Math.PI * 2,
+          alpha: Math.random() * 0.45 + 0.45
+        };
+      }
+
+      function init() {
+        resize();
+        var count = w < 750 ? Math.round(base * 0.45) : base;
+        flakes = [];
+        for (var i = 0; i < count; i++) flakes.push(makeFlake(true));
+      }
+
+      var lastSnowTime = 0;
+      function draw(now) {
+        if (!running) return;
+        requestAnimationFrame(draw);
+        if (now - lastSnowTime < 26) return;
+        lastSnowTime = now;
+
+        ctx.clearRect(0, 0, w, h);
+        for (var i = 0; i < flakes.length; i++) {
+          var f = flakes[i];
+          f.phase += 0.015;
+          f.y += f.speed * 1.45;
+          f.x += (f.drift + Math.sin(f.phase) * 0.3) * 1.45;
+          if (f.y > h + 12 || f.x < -12 || f.x > w + 12) flakes[i] = makeFlake(false);
+          ctx.globalAlpha = f.alpha;
+          ctx.drawImage(sprite, f.x - f.size * 0.5, f.y - f.size * 0.5, f.size, f.size);
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      document.addEventListener('visibilitychange', function () {
+        var wasRunning = running;
+        running = !document.hidden;
+        if (running && !wasRunning) requestAnimationFrame(draw);
+      });
+
+      var resizeTimer;
+      window.addEventListener('resize', function () {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(init, 250);
+      }, { passive: true });
+
+      init();
       requestAnimationFrame(draw);
     }
 
-    document.addEventListener('visibilitychange', function () {
-      var wasRunning = running;
-      running = !document.hidden;
-      if (running && !wasRunning) requestAnimationFrame(draw);
-    });
-
-    var resizeTimer;
-    window.addEventListener('resize', function () {
-      clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(init, 200);
-    });
-
-    init();
-    requestAnimationFrame(draw);
+    if (document.readyState === 'complete') {
+      setTimeout(bootSnow, 350);
+    } else {
+      window.addEventListener('load', function () {
+        setTimeout(bootSnow, 350);
+      }, { once: true });
+    }
   })();
 </script>
 
 <script type="module">
-  import * as THREE from 'https://esm.sh/three@0.170.0';
-
   (function () {
     var host = document.querySelector('[data-tp-xmas-lights]');
     var canvasEl = document.querySelector('[data-tp-xmas-lights-canvas]');
     if (!host || !canvasEl) return;
 
-    var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var width = host.clientWidth || window.innerWidth;
-    var height = host.clientHeight || 60;
+    function bootLights3D() {
+      import('https://esm.sh/three@0.170.0').then(function (THREE) {
+        var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var width = host.clientWidth || window.innerWidth;
+        var height = host.clientHeight || 60;
 
-    var renderer;
-    try {
-      renderer = new THREE.WebGLRenderer({
-        canvas: canvasEl,
-        alpha: true,
-        antialias: true,
-        powerPreference: 'high-performance'
-      });
-    } catch (e) {
-      return;
-    }
-
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.setSize(width, height, false);
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.12;
-    renderer.outputColorSpace = THREE.SRGBColorSpace;
-
-    var scene = new THREE.Scene();
-    // Cámara ortográfica para evitar distorsión horizontal en los bordes de una franja panorámica
-    var halfH = 1;
-    var halfW = (width / height) * halfH;
-    var camera = new THREE.OrthographicCamera(-halfW, halfW, halfH, -halfH, 0.1, 40);
-    camera.position.set(0, 0, 10);
-
-    // Iluminación ambiental y direccional para brillos metálicos en cable y casquillos
-    var ambient = new THREE.AmbientLight(0x283244, 1.4);
-    scene.add(ambient);
-
-    var keyLight = new THREE.DirectionalLight(0xeef6ff, 1.45);
-    keyLight.position.set(2, 6, 8);
-    scene.add(keyLight);
-
-    var rimLight = new THREE.DirectionalLight(0xffffff, 0.85);
-    rimLight.position.set(-4, -3, 6);
-    scene.add(rimLight);
-
-    // Textura radial procedural para el halo luminoso (bokeh / bloom)
-    function createGlowTexture() {
-      var c = document.createElement('canvas');
-      c.width = 128;
-      c.height = 128;
-      var ctx = c.getContext('2d');
-      var g = ctx.createRadialGradient(64, 64, 1, 64, 64, 64);
-      g.addColorStop(0.0, 'rgba(255, 255, 255, 0.92)');
-      g.addColorStop(0.16, 'rgba(255, 255, 255, 0.50)');
-      g.addColorStop(0.45, 'rgba(255, 255, 255, 0.16)');
-      g.addColorStop(0.78, 'rgba(255, 255, 255, 0.03)');
-      g.addColorStop(1.0, 'rgba(255, 255, 255, 0.0)');
-      ctx.fillStyle = g;
-      ctx.fillRect(0, 0, 128, 128);
-      var tex = new THREE.CanvasTexture(c);
-      tex.colorSpace = THREE.SRGBColorSpace;
-      return tex;
-    }
-
-    var glowTex = createGlowTexture();
-
-    // Geometría compartida realista de bombillo navideño tipo C7 / gota estilizada
-    var bulbPoints = [
-      new THREE.Vector2(0.001, -0.44),
-      new THREE.Vector2(0.032, -0.42),
-      new THREE.Vector2(0.082, -0.33),
-      new THREE.Vector2(0.115, -0.20),
-      new THREE.Vector2(0.118, -0.09),
-      new THREE.Vector2(0.092, 0.0),
-      new THREE.Vector2(0.062, 0.05)
-    ];
-    var bulbGeo = new THREE.LatheGeometry(bulbPoints, 24);
-    var filamentGeo = new THREE.SphereGeometry(0.036, 12, 10);
-    filamentGeo.scale(0.75, 1.7, 0.75);
-    var socketGeo = new THREE.CylinderGeometry(0.068, 0.078, 0.16, 16);
-    var collarGeo = new THREE.CylinderGeometry(0.072, 0.072, 0.028, 16);
-    var clipGeo = new THREE.TorusGeometry(0.038, 0.013, 8, 16);
-
-    var socketMat = new THREE.MeshStandardMaterial({
-      color: 0x15311c,
-      roughness: 0.38,
-      metalness: 0.2
-    });
-    var collarMat = new THREE.MeshStandardMaterial({
-      color: 0xd9b343,
-      roughness: 0.22,
-      metalness: 0.88
-    });
-    var wireMat = new THREE.MeshStandardMaterial({
-      color: 0x132b18,
-      roughness: 0.45,
-      metalness: 0.18
-    });
-
-    var palette = [
-      { hex: 0xe61c24, core: 0xffd0c4, name: 'red' },
-      { hex: 0x12c95b, core: 0xc9ffdd, name: 'green' },
-      { hex: 0xf5a623, core: 0xfff4c2, name: 'gold' },
-      { hex: 0x1e88ff, core: 0xc4e2ff, name: 'blue' },
-      { hex: 0xffdf9e, core: 0xffffff, name: 'warm' }
-    ];
-
-    var strandGroup = new THREE.Group();
-    scene.add(strandGroup);
-
-    var bulbs = [];
-    var dynamicLights = [];
-    var visibleHeight = 2;
-    var visibleWidth = 2;
-    var pointerX = 0;
-    var pointerSpeed = 0;
-    var lastPointerX = 0;
-
-    function clearGroup(grp) {
-      while (grp.children.length > 0) {
-        var obj = grp.children[0];
-        grp.remove(obj);
-        if (obj.geometry && obj.geometry !== bulbGeo && obj.geometry !== filamentGeo && obj.geometry !== socketGeo && obj.geometry !== collarGeo && obj.geometry !== clipGeo) {
-          obj.geometry.dispose();
+        var renderer;
+        try {
+          renderer = new THREE.WebGLRenderer({
+            canvas: canvasEl,
+            alpha: true,
+            antialias: true,
+            powerPreference: 'low-power'
+          });
+        } catch (e) {
+          return;
         }
-        if (obj.material && obj.material !== socketMat && obj.material !== collarMat && obj.material !== wireMat) {
-          if (Array.isArray(obj.material)) obj.material.forEach(function (m) { m.dispose(); });
-          else obj.material.dispose();
+
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+        renderer.setSize(width, height, false);
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.12;
+        renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+        var scene = new THREE.Scene();
+        var halfH = 1;
+        var halfW = (width / height) * halfH;
+        var camera = new THREE.OrthographicCamera(-halfW, halfW, halfH, -halfH, 0.1, 40);
+        camera.position.set(0, 0, 10);
+
+        var ambient = new THREE.AmbientLight(0x2d384c, 1.8);
+        scene.add(ambient);
+
+        var keyLight = new THREE.DirectionalLight(0xeef6ff, 1.6);
+        keyLight.position.set(2, 6, 8);
+        scene.add(keyLight);
+
+        var rimLight = new THREE.DirectionalLight(0xffffff, 0.9);
+        rimLight.position.set(-4, -3, 6);
+        scene.add(rimLight);
+
+        function createGlowTexture() {
+          var c = document.createElement('canvas');
+          c.width = 64;
+          c.height = 64;
+          var ctx = c.getContext('2d');
+          var g = ctx.createRadialGradient(32, 32, 1, 32, 32, 32);
+          g.addColorStop(0.0, 'rgba(255, 255, 255, 0.92)');
+          g.addColorStop(0.18, 'rgba(255, 255, 255, 0.50)');
+          g.addColorStop(0.48, 'rgba(255, 255, 255, 0.16)');
+          g.addColorStop(1.0, 'rgba(255, 255, 255, 0.0)');
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, 64, 64);
+          var tex = new THREE.CanvasTexture(c);
+          tex.colorSpace = THREE.SRGBColorSpace;
+          return tex;
         }
-        if (obj.children && obj.children.length > 0) clearGroup(obj);
-      }
-    }
 
-    function buildStrand() {
-      clearGroup(strandGroup);
-      bulbs = [];
-      dynamicLights = [];
+        var glowTex = createGlowTexture();
 
-      width = host.clientWidth || window.innerWidth;
-      height = host.clientHeight || 60;
-      halfH = 1;
-      halfW = (width / height) * halfH;
-      camera.left = -halfW;
-      camera.right = halfW;
-      camera.top = halfH;
-      camera.bottom = -halfH;
-      camera.updateProjectionMatrix();
-      renderer.setSize(width, height, false);
+        var bulbPoints = [
+          new THREE.Vector2(0.001, -0.44),
+          new THREE.Vector2(0.032, -0.42),
+          new THREE.Vector2(0.082, -0.33),
+          new THREE.Vector2(0.115, -0.20),
+          new THREE.Vector2(0.118, -0.09),
+          new THREE.Vector2(0.092, 0.0),
+          new THREE.Vector2(0.062, 0.05)
+        ];
+        var bulbGeo = new THREE.LatheGeometry(bulbPoints, 14);
+        var filamentGeo = new THREE.SphereGeometry(0.036, 8, 6);
+        filamentGeo.scale(0.75, 1.7, 0.75);
+        var socketGeo = new THREE.CylinderGeometry(0.068, 0.078, 0.16, 10);
+        var collarGeo = new THREE.CylinderGeometry(0.072, 0.072, 0.028, 10);
 
-      visibleHeight = halfH * 2;
-      visibleWidth = halfW * 2;
+        var socketMat = new THREE.MeshStandardMaterial({ color: 0x15311c, roughness: 0.4, metalness: 0.18 });
+        var collarMat = new THREE.MeshStandardMaterial({ color: 0xd9b343, roughness: 0.25, metalness: 0.85 });
+        var wireMat = new THREE.MeshStandardMaterial({ color: 0x17351e, roughness: 0.45, metalness: 0.15 });
 
-      var bulbScale = 1.08;
-      var numBulbs = Math.max(16, Math.min(44, Math.round(width / 38)));
-      var swags = Math.max(3, Math.round(numBulbs / 4.5));
-      var topY = 0.88;
-      var sagDepth = 0.24;
-      var spanW = visibleWidth + 0.6;
+        var palette = [
+          { hex: 0xe61c24, core: 0xffd0c4 },
+          { hex: 0x12c95b, core: 0xc9ffdd },
+          { hex: 0xf5a623, core: 0xfff4c2 },
+          { hex: 0x1e88ff, core: 0xc4e2ff },
+          { hex: 0xffdf9e, core: 0xffffff }
+        ];
 
-      // Curva con caída natural (catenaria) para dos cables trenzados
-      var cableSamples = Math.max(80, numBulbs * 4);
-      var ptsA = [];
-      var ptsB = [];
-      for (var s = 0; s <= cableSamples; s++) {
-        var t = s / cableSamples;
-        var x = -spanW / 2 + t * spanW;
-        var swagPhase = (t * swags) % 1;
-        var sag = Math.sin(swagPhase * Math.PI) * sagDepth;
-        var twist = t * swags * Math.PI * 10;
-        var yBase = topY - sag;
-        ptsA.push(new THREE.Vector3(x, yBase + Math.sin(twist) * 0.022, Math.cos(twist) * 0.022));
-        ptsB.push(new THREE.Vector3(x, yBase - Math.sin(twist) * 0.022, -Math.cos(twist) * 0.022));
-      }
+        var strandGroup = new THREE.Group();
+        scene.add(strandGroup);
 
-      var curveA = new THREE.CatmullRomCurve3(ptsA);
-      var curveB = new THREE.CatmullRomCurve3(ptsB);
-      var tubeA = new THREE.Mesh(new THREE.TubeGeometry(curveA, cableSamples, 0.022, 6, false), wireMat);
-      var tubeB = new THREE.Mesh(new THREE.TubeGeometry(curveB, cableSamples, 0.018, 6, false), wireMat);
-      strandGroup.add(tubeA);
-      strandGroup.add(tubeB);
+        var bulbs = [];
+        var visibleWidth = 2;
 
-      // Algunas PointLights suaves para iluminar el cable con los colores de los bombillos
-      var lightCount = Math.min(6, Math.max(3, Math.floor(numBulbs / 6)));
-      for (var l = 0; l < lightCount; l++) {
-        var lt = (l + 0.5) / lightCount;
-        var pt = curveA.getPointAt(lt);
-        var cInfo = palette[l % palette.length];
-        var pl = new THREE.PointLight(cInfo.hex, 1.8, visibleWidth * 0.28, 1.4);
-        pl.position.set(pt.x, pt.y - 0.35, 0.8);
-        strandGroup.add(pl);
-        dynamicLights.push({ light: pl, phase: l * 1.1 });
-      }
-
-      for (var i = 0; i < numBulbs; i++) {
-        var u = (i + 0.5) / numBulbs;
-        var anchor = curveA.getPointAt(u);
-        var tangent = curveA.getTangentAt(u);
-        var colorDef = palette[i % palette.length];
-
-        var pivot = new THREE.Group();
-        pivot.position.set(anchor.x, anchor.y, 0);
-        pivot.scale.setScalar(bulbScale);
-
-        // Inclinación inicial siguiendo ligeramente la curvatura del cable
-        var baseTilt = THREE.MathUtils.clamp(tangent.y * 0.28, -0.22, 0.22);
-        pivot.rotation.z = baseTilt;
-
-        var clip = new THREE.Mesh(clipGeo, wireMat);
-        clip.position.y = 0.01;
-        pivot.add(clip);
-
-        var socket = new THREE.Mesh(socketGeo, socketMat);
-        socket.position.y = -0.07;
-        pivot.add(socket);
-
-        var collar = new THREE.Mesh(collarGeo, collarMat);
-        collar.position.y = -0.155;
-        pivot.add(collar);
-
-        var glassMat = new THREE.MeshPhysicalMaterial({
-          color: colorDef.hex,
-          emissive: colorDef.hex,
-          emissiveIntensity: 0.9,
-          roughness: 0.1,
-          metalness: 0.06,
-          clearcoat: 1.0,
-          clearcoatRoughness: 0.05,
-          transparent: true,
-          opacity: 0.88,
-          side: THREE.DoubleSide
-        });
-        var glass = new THREE.Mesh(bulbGeo, glassMat);
-        glass.position.y = -0.21;
-        pivot.add(glass);
-
-        var filMat = new THREE.MeshBasicMaterial({
-          color: colorDef.core,
-          transparent: true,
-          opacity: 0.88
-        });
-        var filament = new THREE.Mesh(filamentGeo, filMat);
-        filament.position.y = -0.43;
-        pivot.add(filament);
-
-        // Halo volumétrico en color + núcleo brillante sutil
-        var spriteMat = new THREE.SpriteMaterial({
-          map: glowTex,
-          color: colorDef.hex,
-          transparent: true,
-          opacity: 0.42,
-          blending: THREE.AdditiveBlending,
-          depthWrite: false
-        });
-        var halo = new THREE.Sprite(spriteMat);
-        halo.position.set(0, -0.44, -0.15);
-        halo.scale.set(0.74, 0.74, 1);
-        pivot.add(halo);
-
-        var coreSpriteMat = new THREE.SpriteMaterial({
-          map: glowTex,
-          color: colorDef.core,
-          transparent: true,
-          opacity: 0.22,
-          blending: THREE.AdditiveBlending,
-          depthWrite: false
-        });
-        var coreHalo = new THREE.Sprite(coreSpriteMat);
-        coreHalo.position.set(0, -0.44, 0.12);
-        coreHalo.scale.set(0.30, 0.30, 1);
-        pivot.add(coreHalo);
-
-        strandGroup.add(pivot);
-
-        bulbs.push({
-          pivot: pivot,
-          glassMat: glassMat,
-          filMat: filMat,
-          haloMat: spriteMat,
-          coreHaloMat: coreSpriteMat,
-          halo: halo,
-          baseTilt: baseTilt,
-          phase: i * 0.78 + (i % 3) * 0.45,
-          speed: 1.45 + (i % 5) * 0.28,
-          swayPhase: i * 0.55,
-          u: u,
-          windOffset: 0
-        });
-      }
-    }
-
-    buildStrand();
-
-    window.addEventListener('mousemove', function (e) {
-      if (e.clientY > 180) return;
-      var nx = e.clientX / (window.innerWidth || 1);
-      pointerSpeed = THREE.MathUtils.clamp((nx - lastPointerX) * 18, -0.45, 0.45);
-      lastPointerX = nx;
-      pointerX = nx;
-    }, { passive: true });
-
-    var isVisible = true;
-    var isInViewport = true;
-    var animId = null;
-    var clock = new THREE.Clock();
-
-    function renderFrame(elapsed) {
-      pointerSpeed *= 0.92;
-
-      for (var i = 0; i < bulbs.length; i++) {
-        var b = bulbs[i];
-        // Parpadeo orgánico realista (respiración suave + destello cálido)
-        var wave = 0.5 + 0.5 * Math.sin(elapsed * b.speed + b.phase);
-        var sparkle = Math.pow(0.5 + 0.5 * Math.sin(elapsed * 0.85 + b.phase * 1.7), 3);
-        var intensity = 0.25 + 0.75 * (0.65 * wave + 0.35 * sparkle);
-
-        b.glassMat.emissiveIntensity = 0.22 + intensity * 0.95;
-        b.filMat.opacity = 0.22 + intensity * 0.72;
-        b.haloMat.opacity = 0.12 + intensity * 0.38;
-        b.coreHaloMat.opacity = 0.06 + intensity * 0.24;
-        var hs = 0.58 + intensity * 0.35;
-        b.halo.scale.set(hs, hs, 1);
-
-        // Balanceo 3D natural en X y Z + leve reacción al cursor
-        var distToMouse = Math.abs(b.u - pointerX);
-        if (distToMouse < 0.14 && Math.abs(pointerSpeed) > 0.005) {
-          b.windOffset += pointerSpeed * (1 - distToMouse / 0.14) * 0.12;
+        function clearGroup(grp) {
+          while (grp.children.length > 0) {
+            var obj = grp.children[0];
+            grp.remove(obj);
+            if (obj.geometry && obj.geometry !== bulbGeo && obj.geometry !== filamentGeo && obj.geometry !== socketGeo && obj.geometry !== collarGeo) {
+              obj.geometry.dispose();
+            }
+            if (obj.material && obj.material !== socketMat && obj.material !== collarMat && obj.material !== wireMat) {
+              if (Array.isArray(obj.material)) obj.material.forEach(function (m) { m.dispose(); });
+              else obj.material.dispose();
+            }
+            if (obj.children && obj.children.length > 0) clearGroup(obj);
+          }
         }
-        b.windOffset *= 0.94;
 
-        b.pivot.rotation.z = b.baseTilt + Math.sin(elapsed * 1.35 + b.swayPhase) * 0.045 + b.windOffset;
-        b.pivot.rotation.x = Math.sin(elapsed * 1.1 + b.swayPhase * 1.3) * 0.075;
-        b.pivot.rotation.y = Math.cos(elapsed * 0.9 + b.swayPhase) * 0.25;
-      }
+        function buildStrand() {
+          clearGroup(strandGroup);
+          bulbs = [];
 
-      for (var l = 0; l < dynamicLights.length; l++) {
-        var dl = dynamicLights[l];
-        dl.light.intensity = 1.2 + 0.9 * (0.5 + 0.5 * Math.sin(elapsed * 1.6 + dl.phase));
-      }
+          width = host.clientWidth || window.innerWidth;
+          height = host.clientHeight || 60;
+          halfH = 1;
+          halfW = (width / height) * halfH;
+          camera.left = -halfW;
+          camera.right = halfW;
+          camera.top = halfH;
+          camera.bottom = -halfH;
+          camera.updateProjectionMatrix();
+          renderer.setSize(width, height, false);
 
-      renderer.render(scene, camera);
-    }
+          visibleWidth = halfW * 2;
 
-    function animate() {
-      if (!isVisible || !isInViewport) {
-        animId = null;
-        return;
-      }
-      animId = requestAnimationFrame(animate);
-      renderFrame(clock.getElapsedTime());
-    }
+          var bulbScale = 1.08;
+          var numBulbs = Math.max(14, Math.min(36, Math.round(width / 44)));
+          var swags = Math.max(3, Math.round(numBulbs / 4.5));
+          var topY = 0.88;
+          var sagDepth = 0.24;
+          var spanW = visibleWidth + 0.6;
 
-    function startLoop() {
-      if (reducedMotion) {
-        renderFrame(1.2);
-        return;
-      }
-      if (!animId && isVisible && isInViewport) {
-        clock.start();
-        animate();
-      }
-    }
+          var cableSamples = Math.max(60, numBulbs * 3);
+          var ptsA = [];
+          var ptsB = [];
+          for (var s = 0; s <= cableSamples; s++) {
+            var t = s / cableSamples;
+            var x = -spanW / 2 + t * spanW;
+            var swagPhase = (t * swags) % 1;
+            var sag = Math.sin(swagPhase * Math.PI) * sagDepth;
+            var twist = t * swags * Math.PI * 10;
+            var yBase = topY - sag;
+            ptsA.push(new THREE.Vector3(x, yBase + Math.sin(twist) * 0.022, Math.cos(twist) * 0.022));
+            ptsB.push(new THREE.Vector3(x, yBase - Math.sin(twist) * 0.022, -Math.cos(twist) * 0.022));
+          }
 
-    document.addEventListener('visibilitychange', function () {
-      isVisible = !document.hidden;
-      if (isVisible) startLoop();
-    });
+          var curveA = new THREE.CatmullRomCurve3(ptsA);
+          var curveB = new THREE.CatmullRomCurve3(ptsB);
+          strandGroup.add(new THREE.Mesh(new THREE.TubeGeometry(curveA, cableSamples, 0.022, 5, false), wireMat));
+          strandGroup.add(new THREE.Mesh(new THREE.TubeGeometry(curveB, cableSamples, 0.018, 5, false), wireMat));
 
-    if ('IntersectionObserver' in window) {
-      var obs = new IntersectionObserver(function (entries) {
-        isInViewport = entries[0] && entries[0].isIntersecting;
-        if (isInViewport) startLoop();
-      }, { threshold: 0.01 });
-      obs.observe(host);
-    }
+          for (var i = 0; i < numBulbs; i++) {
+            var u = (i + 0.5) / numBulbs;
+            var anchor = curveA.getPointAt(u);
+            var tangent = curveA.getTangentAt(u);
+            var colorDef = palette[i % palette.length];
 
-    var resizeTimer;
-    window.addEventListener('resize', function () {
-      clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(function () {
+            var pivot = new THREE.Group();
+            pivot.position.set(anchor.x, anchor.y, 0);
+            pivot.scale.setScalar(bulbScale);
+
+            var baseTilt = THREE.MathUtils.clamp(tangent.y * 0.28, -0.22, 0.22);
+            pivot.rotation.z = baseTilt;
+
+            var socket = new THREE.Mesh(socketGeo, socketMat);
+            socket.position.y = -0.07;
+            pivot.add(socket);
+
+            var collar = new THREE.Mesh(collarGeo, collarMat);
+            collar.position.y = -0.155;
+            pivot.add(collar);
+
+            // MeshStandardMaterial rápido (sin clearcoat shader pesado ni PointLights por píxel)
+            var glassMat = new THREE.MeshStandardMaterial({
+              color: colorDef.hex,
+              emissive: colorDef.hex,
+              emissiveIntensity: 0.9,
+              roughness: 0.14,
+              metalness: 0.08,
+              transparent: true,
+              opacity: 0.9
+            });
+            var glass = new THREE.Mesh(bulbGeo, glassMat);
+            glass.position.y = -0.21;
+            pivot.add(glass);
+
+            var filMat = new THREE.MeshBasicMaterial({
+              color: colorDef.core,
+              transparent: true,
+              opacity: 0.88
+            });
+            var filament = new THREE.Mesh(filamentGeo, filMat);
+            filament.position.y = -0.43;
+            pivot.add(filament);
+
+            var spriteMat = new THREE.SpriteMaterial({
+              map: glowTex,
+              color: colorDef.hex,
+              transparent: true,
+              opacity: 0.42,
+              blending: THREE.AdditiveBlending,
+              depthWrite: false
+            });
+            var halo = new THREE.Sprite(spriteMat);
+            halo.position.set(0, -0.44, -0.15);
+            halo.scale.set(0.74, 0.74, 1);
+            pivot.add(halo);
+
+            strandGroup.add(pivot);
+
+            bulbs.push({
+              pivot: pivot,
+              glassMat: glassMat,
+              filMat: filMat,
+              haloMat: spriteMat,
+              halo: halo,
+              baseTilt: baseTilt,
+              phase: i * 0.78 + (i % 3) * 0.45,
+              speed: 1.45 + (i % 5) * 0.28,
+              swayPhase: i * 0.55
+            });
+          }
+        }
+
         buildStrand();
-        if (reducedMotion) renderFrame(1.2);
-      }, 150);
-    });
 
-    startLoop();
+        var isVisible = !document.hidden;
+        var isInViewport = true;
+        var animId = null;
+        var startTime = performance.now();
+        var lastFrameTime = 0;
+
+        function renderFrame(now) {
+          var elapsed = (now - startTime) * 0.001;
+          for (var i = 0; i < bulbs.length; i++) {
+            var b = bulbs[i];
+            var wave = 0.5 + 0.5 * Math.sin(elapsed * b.speed + b.phase);
+            var sparkle = Math.pow(0.5 + 0.5 * Math.sin(elapsed * 0.85 + b.phase * 1.7), 3);
+            var intensity = 0.25 + 0.75 * (0.65 * wave + 0.35 * sparkle);
+
+            b.glassMat.emissiveIntensity = 0.25 + intensity * 0.95;
+            b.filMat.opacity = 0.25 + intensity * 0.72;
+            b.haloMat.opacity = 0.14 + intensity * 0.42;
+            var hs = 0.58 + intensity * 0.35;
+            b.halo.scale.set(hs, hs, 1);
+
+            b.pivot.rotation.z = b.baseTilt + Math.sin(elapsed * 1.35 + b.swayPhase) * 0.045;
+          }
+          renderer.render(scene, camera);
+        }
+
+        function animate(now) {
+          if (!isVisible || !isInViewport) {
+            animId = null;
+            return;
+          }
+          animId = requestAnimationFrame(animate);
+          // 30 FPS estables: ahorra 50% de GPU manteniendo fluidez total
+          if (now - lastFrameTime < 33) return;
+          lastFrameTime = now;
+          renderFrame(now);
+        }
+
+        function startLoop() {
+          if (reducedMotion) {
+            renderFrame(startTime + 1200);
+            return;
+          }
+          if (!animId && isVisible && isInViewport) {
+            animId = requestAnimationFrame(animate);
+          }
+        }
+
+        document.addEventListener('visibilitychange', function () {
+          isVisible = !document.hidden;
+          if (isVisible) startLoop();
+        });
+
+        if ('IntersectionObserver' in window) {
+          var obs = new IntersectionObserver(function (entries) {
+            isInViewport = entries[0] && entries[0].isIntersecting;
+            if (isInViewport) startLoop();
+          }, { threshold: 0.01 });
+          obs.observe(host);
+        }
+
+        var resizeTimer;
+        window.addEventListener('resize', function () {
+          clearTimeout(resizeTimer);
+          resizeTimer = setTimeout(function () {
+            buildStrand();
+            if (reducedMotion) renderFrame(startTime + 1200);
+          }, 200);
+        }, { passive: true });
+
+        startLoop();
+      }).catch(function () {});
+    }
+
+    function scheduleLights() {
+      if ('requestIdleCallback' in window) {
+        window.requestIdleCallback(bootLights3D, { timeout: 600 });
+      } else {
+        setTimeout(bootLights3D, 250);
+      }
+    }
+
+    if (document.readyState === 'complete') {
+      scheduleLights();
+    } else {
+      window.addEventListener('load', scheduleLights, { once: true });
+    }
   })();
 </script>
 
 {% stylesheet %}
   .tp-xmas-bar {
-    background: linear-gradient(90deg, #7a0b0b 0%, #c81e1e 35%, #0f5132 65%, #7a0b0b 100%);
-    background-size: 200% 100%;
-    animation: tp-xmas-bar-shift 12s ease-in-out infinite;
+    background: linear-gradient(90deg, #7a0b0b 0%, #c81e1e 40%, #0f5132 75%, #7a0b0b 100%);
     color: #ffffff;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", sans-serif;
     font-size: 13px;
